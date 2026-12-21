@@ -3402,7 +3402,12 @@
 
         const fullNumber = `${selectedCountry.dial}${getNormalizedLocalDigits()}`;
 
+        let pairTimeoutId = null;
         try {
+          const pairTimeoutMs = Number(configuredTimeoutMs || 30_000);
+          const controller = new AbortController();
+          pairTimeoutId = setTimeout(() => controller.abort(), pairTimeoutMs);
+
           const res = await fetch(apiBase() + "/pair", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -3416,7 +3421,10 @@
                 ? { databaseUrl: authCheck.databaseUrl }
                 : {}),
             }),
+            signal: controller.signal,
           });
+          clearTimeout(pairTimeoutId);
+          pairTimeoutId = null;
           const data = await res.json();
           if (!res.ok || !data.pairingCode) {
             const err = new Error(
@@ -3449,12 +3457,27 @@
             }, 2500);
           }
         } catch (err) {
+          if (pairTimeoutId) clearTimeout(pairTimeoutId);
           pairBusy = false;
           pairOutput.classList.remove("visible");
           stopPairRetryTimer();
-          const errMsg =
-            err.message ||
-            "Unable to reach pairing server. Please try again or reload the page.";
+
+          let errMsg;
+          if (err.name === "AbortError") {
+            errMsg =
+              "Request timed out — the pairing server took too long. Please try again.";
+          } else if (
+            err instanceof TypeError &&
+            /fetch|network|failed to fetch/i.test(err.message || "")
+          ) {
+            errMsg =
+              "Unable to reach pairing server. Is the server running? Check your server URL and try again.";
+          } else {
+            errMsg =
+              err.message ||
+              "Unable to reach pairing server. Please try again or reload the page.";
+          }
+
           const retrySec = Number(err.retryAfterSec || 0);
           if (retrySec > 0) {
             const odo = mountCountdownText(pairErrorLine, errMsg, retrySec);

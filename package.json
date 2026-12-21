@@ -30,5 +30,8 @@
     }
   },
   "license": "MIT",
-  "packageManager": "yarn@4.19.0"
+  "packageManager": "yarn@4.19.0",
+  "resolutions": {
+    "node-gyp": "11.5.0"
+  }
 }

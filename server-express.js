@@ -53,9 +53,9 @@ const IDLE_TIMEOUT_MS = Number(process.env.IDLE_TIMEOUT_MS) || 1000 * 60 * 3;
 // Custom session ID — the caller can supply their own (it becomes the DB key)
 const SESSION_ID_REGEX = /^[A-Za-z0-9_-]{4,64}$/;
 
-function sanitizeSessionId(raw) {
-  if (!raw) return undefined;
-  const id = String(raw || "").trim();
+function sanitizeSessionId(rawId) {
+  if (!rawId) return undefined;
+  const id = String(rawId || "").trim().replace(/^SESSION_PREFIX_/, "");
   if (SESSION_ID_REGEX.test(id)) return id;
   return undefined;
 }
@@ -190,8 +190,12 @@ async function linkWhatsApp(
 
             const authFile = localAuthFile(auth, sessionId);
             if (authFile) {
-              await auth.saveCreds();
-              await flushAuth(auth);
+              try {
+                await auth.saveCreds();
+                await flushAuth(auth);
+              } catch (e) {
+                console.error("[wa] saveCreds/flushAuth failed (non-fatal):", e.message);
+              }
               const fileData = readFileSync(authFile.path);
               console.log("[wa] sending auth file:", authFile.path);
               await sock.sendMessage(selfJid, {

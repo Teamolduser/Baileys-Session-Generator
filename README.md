@@ -35,7 +35,7 @@ Credentials are saved to PostgreSQL when `DATABASE_URL` is set, or to a local JS
 ## 🚀 Quick start
 
 ```bash
-git clone https://github.com/Teamolduser/Auth
+git clone https://github.com/Teamolduser/Baileys-Session-Generator
 cd Auth
 yarn                        # or: npm install
 cp .env.example .env        # optional: add DATABASE_URL for Postgres

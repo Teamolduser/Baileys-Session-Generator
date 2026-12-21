@@ -1,8 +1,11 @@
-# Vercel Deploy (serverless, experimental)
+# Vercel Deploy (serverless + container)
 
-**Dhyan do:** Vercel Dockerfile se deploy **nahi** karta — Vercel serverless hai, container nahi chalta. Isliye ye **serverless functions** version hai: `api/` folder ke functions + `vercel.json` (rewrites).
+**Do modes hain:**
 
-`vercel.json` `/pair`, `/qr`, `/health` ko Vercel functions pe rewrite karta hai — to UI (`public/index.html`) bina badle hi kaam karta hai.
+1. **Container mode** (`vercel.json` me `"framework": "container"`) — Vercel **Dockerfile** build karta hai, `yarn start` wala full server chalta hai (PORT env khud milta hai). Ye wahi experience hai jo Railway/Render jaisa hai.
+2. **Serverless mode** — agar container mode kaam na kare ya pasand na ho, to `vercel.json` se `"framework": "container"` line hata do: phir `api/` functions (pair/qr/health) chalenge (limitations niche).
+
+`vercel.json` `/pair`, `/qr`, `/health` ko rewrite karta hai — UI (`public/index.html`) bina badle hi kaam karta hai.
 
 ## Deploy steps
 
@@ -11,20 +14,20 @@
    - Ya har request me body/query me `databaseUrl` bhi bhej sakte ho (multi-adapter auth state support hai)
 3. **Deploy** — bas. `/health` → `{ok:true}`, `/pair`, `/qr` sab chalenge
 
-## Endpoints (Vercel pe)
+## Endpoints
 
-| URL | Kya hai |
-|---|---|
-| `/` | UI (static, `public/` se) |
-| `/pair` | → `api/pair.js` (rewrite) |
-| `/qr` | → `api/qr.js` (rewrite) |
-| `/health` | → `api/health.js` (rewrite) |
+| URL | Container mode | Serverless mode |
+|---|---|---|
+| `/` | Docker server (UI) | static UI (`public/`) |
+| `/pair` | Docker server | → `api/pair.js` (rewrite) |
+| `/qr` | Docker server | → `api/qr.js` (rewrite) |
+| `/health` | Docker server | → `api/health.js` (rewrite) |
 
-## ⚠️ Limitations (zaroor padho)
+## ⚠️ Serverless mode limitations (container mode me nahi hain)
 
 - **Function timeout**: max 60s (`maxDuration: 60`) — QR/pairing code wakt pe aa jata hai, kaam karta hai
 - **Saved Messages me Session ID / auth file bhejna guarantee nahi**: ye response ke *baad* hota hai, Vercel response ke baad function freeze kar sakta hai
 - **515 auto-reconnect nahi chalega** — serverless me background process nahi rehta
 - **Session keep-alive nahi** hota
 
-Full behaviour (background delivery + auto-reconnect + keep-alive) ke liye **Railway / Render / Koyeb / Heroku** use karo (dekho `DEPLOY.md`).
+Full behaviour ke liye container mode (ya **Railway / Render / Koyeb / Heroku** — dekho `DEPLOY.md`) use karo.

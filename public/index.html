@@ -3425,10 +3425,18 @@
           });
           clearTimeout(pairTimeoutId);
           pairTimeoutId = null;
-          const data = await res.json();
+          let data = {};
+          try {
+            data = await res.json();
+          } catch {
+            data = {};
+          }
           if (!res.ok || !data.pairingCode) {
             const err = new Error(
-              data.error || "Failed to generate pairing code.",
+              data?.error ||
+                (res.ok
+                  ? "Failed to generate pairing code."
+                  : `Server error (${res.status}). Please try again.`),
             );
             if (data?.retryAfterSec)
               err.retryAfterSec = Number(data.retryAfterSec);
@@ -3467,8 +3475,10 @@
             errMsg =
               "Request timed out — the pairing server took too long. Please try again.";
           } else if (
-            err instanceof TypeError &&
-            /fetch|network|failed to fetch/i.test(err.message || "")
+            err instanceof TypeError ||
+            /fetch|network|failed to fetch|load failed/i.test(
+              String(err?.message || ""),
+            )
           ) {
             errMsg =
               "Unable to reach pairing server. Is the server running? Check your server URL and try again.";

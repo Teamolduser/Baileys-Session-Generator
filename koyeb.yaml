@@ -1,0 +1,23 @@
+app: baileys-session-generator
+services:
+  - name: web
+    dockerfile:
+      path: Dockerfile
+    instance_types:
+      - type: micro
+    ports:
+      - port: 8000
+        protocol: http
+    routes:
+      - path: /
+    health_checks:
+      - http:
+          path: /health
+          port: 8000
+    env_vars:
+      - key: DATABASE_URL
+        value: CHANGE_ME
+      - key: SESSION_PREFIX
+        value: session_
+      - key: IDLE_TIMEOUT_MS
+        value: "180000"

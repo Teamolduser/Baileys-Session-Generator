@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: baileys-session-generator
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    plan: free
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SESSION_PREFIX
+        sync: false
+      - key: IDLE_TIMEOUT_MS
+        sync: false

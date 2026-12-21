@@ -476,33 +476,25 @@
         line-height: 1.25;
         color: var(--text);
         will-change: transform;
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-        scrollbar-width: thin;
-        scrollbar-color: rgba(90, 170, 149, 0.32) transparent;
       }
-      .phone-visual-inner::-webkit-scrollbar {
-        height: 6px;
-      }
-      .phone-visual-inner::-webkit-scrollbar-track {
-        background: transparent;
-      }
-      .phone-visual-inner::-webkit-scrollbar-thumb {
-        background-color: rgba(90, 170, 149, 0.32);
-        border-radius: 3px;
-      }
+
       .phone-chars-layer {
         position: relative;
         display: inline-block;
-        white-space: nowrap;
       }
+
+      .phone-ghost-layer {
+        position: absolute;
+        top: 0;
+        left: 0;
+        pointer-events: none;
+      }
+
       .phone-char {
         display: inline-block;
         will-change: transform, opacity;
-        min-width: 14px;
-        padding: 0 4px;
-        flex-shrink: 0;
       }
+
       .phone-char.enter {
         animation: phoneDigitIn 0.18s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
@@ -2911,7 +2903,10 @@
        6. PHONE INPUT ROLLING & FADE-OUT ANIMATION + 7+ DIGIT GATE
        ================================================================= */
       function syncPhoneScroll() {
-        phoneVisualInner.style.transform = `translateX(${-phoneVisualInner.scrollLeft}px)`;
+        // Scroll the visual layer to match the real (transparent) input's scroll position.
+        // The input is the only scrollable/interactive element here.
+        const scrollLeft = phoneInput.scrollLeft || 0;
+        phoneVisualInner.style.transform = `translateX(${-scrollLeft}px)`;
       }
 
       function renderAnimatedPhoneDigits(nextDigits) {

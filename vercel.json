@@ -1,14 +1,4 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "container",
-  "functions": {
-    "api/**": {
-      "maxDuration": 60
-    }
-  },
-  "rewrites": [
-    { "source": "/pair", "destination": "/api/pair" },
-    { "source": "/qr", "destination": "/api/qr" },
-    { "source": "/health", "destination": "/api/health" }
-  ]
+  "framework": "container"
 }

@@ -15,7 +15,7 @@
     "@aws-sdk/client-dynamodb": "^3.1194.0",
     "@aws-sdk/client-s3": "^3.1194.0",
     "@nekodb/client": "^1.1.7",
-    "@teamolduser/khichdi": "1.2.0",
+    "@teamolduser/khichdi": "1.3.0-beta.2",
     "cache-manager": "^5.7.6",
     "cache-manager-ioredis-yet": "^2.1.2",
     "express": "*",

@@ -9,3 +9,4 @@ serviceAccount*.json
 .yarn/install-state.gz
 .yarn/unplugged/
 .yarn/cache/
+Free-LLM/

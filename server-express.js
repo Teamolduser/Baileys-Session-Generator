@@ -1,0 +1,341 @@
+import express from "express";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { randomBytes } from "node:crypto";
+import makeWASocket, {
+  Browsers,
+  DisconnectReason,
+  fetchLatestWaWebVersion,
+  jidNormalizedUser,
+} from "@teamolduser/khichdi";
+import pino from "pino";
+import {
+  assertAuthConfig,
+  authStorageLabel,
+  closeAuth,
+  createAuthState,
+  flushAuth,
+  localAuthFile,
+} from "./auth-state.js";
+
+const PORT = process.env.PORT || 8000;
+
+try {
+  assertAuthConfig();
+} catch (e) {
+  console.error("Auth config error:", e.message);
+  process.exit(1);
+}
+
+const delay = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// Baileys returns sock.user.id with a device suffix (e.g. "9198...:12@s.whatsapp.net").
+// Sending to that raw JID can fail, so strip the device suffix for self-messages.
+function selfJidFrom(sock) {
+  const raw = typeof sock?.user?.id === "string" ? sock.user.id.trim() : "";
+  if (!raw) return null;
+  try {
+    return jidNormalizedUser(raw);
+  } catch {
+    const [userPart, server = "s.whatsapp.net"] = raw.split("@");
+    const user = userPart.split(":")[0];
+    return user ? `${user}@${server}` : null;
+  }
+}
+
+// Session ID = key for the creds in DB, so make it unguessable
+const SESSION_PREFIX = process.env.SESSION_PREFIX || "session_";
+const generateSessionId = () =>
+  SESSION_PREFIX + randomBytes(16).toString("base64url");
+
+const IDLE_TIMEOUT_MS = Number(process.env.IDLE_TIMEOUT_MS) || 1000 * 60 * 3;
+
+// Custom session ID — the caller can supply their own (it becomes the DB key)
+const SESSION_ID_REGEX = /^[A-Za-z0-9_-]{4,64}$/;
+
+function sanitizeSessionId(raw) {
+  if (!raw) return undefined;
+  const id = String(raw || "").trim();
+  if (SESSION_ID_REGEX.test(id)) return id;
+  return undefined;
+}
+
+// Reject a custom ID that belongs to an already linked (registered) account —
+// otherwise the server would connect with its creds and send a "Session ID"
+// message to that account. Reuses the opened auth state for the link call.
+async function acquireSessionAuth(sessionId, authOptions = {}) {
+  const auth = await createAuthState(sessionId, authOptions);
+  if (auth.state?.creds?.registered) {
+    await closeAuth(auth);
+    throw Object.assign(
+      new Error("sessionId is already in use, choose another one"),
+      { status: 409 },
+    );
+  }
+  return auth;
+}
+
+// ─────────────────────────────────────────────
+// Express app
+// ─────────────────────────────────────────────
+const app = express();
+app.disable("x-powered-by");
+
+app.use((req, res, next) => {
+  res.set({
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+  });
+  if (req.method === "OPTIONS") return res.status(204).end();
+  next();
+});
+
+app.use(express.json({ limit: "1mb" }));
+
+// ─────────────────────────────────────────────
+// Core link function
+// ─────────────────────────────────────────────
+async function linkWhatsApp(
+  mode = "qr",
+  number = null,
+  sessionId = null,
+  existingAuth = null,
+  authOptions = {},
+) {
+  sessionId = sessionId || generateSessionId();
+
+  const auth = existingAuth || (await createAuthState(sessionId, authOptions));
+  const { state } = auth;
+  const saveCreds = async () => {
+    await auth.saveCreds();
+    await flushAuth(auth);
+  };
+  const { version } = await fetchLatestWaWebVersion();
+
+  const sock = makeWASocket({
+    auth: state,
+    printQRInTerminal: false,
+    logger: pino({ level: "silent" }),
+    browser: Browsers.ubuntu("Firefox"),
+    version,
+  });
+
+  return new Promise((resolve) => {
+    let result = { sessionId, pairingCode: null, qr: null };
+    let pairingRequested = false;
+    let resolved = false;
+
+    const finish = () => {
+      if (!resolved) {
+        resolved = true;
+        resolve(result);
+      }
+    };
+
+    // Don't hang forever if neither QR nor pairing code arrives
+    setTimeout(finish, 30000);
+
+    // Kill socket if nobody links within 3 min (QR/pair code expired)
+    let opened = false;
+    const idle = setTimeout(() => {
+      if (!opened) sock.end(undefined);
+    }, IDLE_TIMEOUT_MS);
+
+    sock.ev.on("creds.update", saveCreds);
+    sock.ev.on(
+      "connection.update",
+      async ({ connection, qr, lastDisconnect }) => {
+        if (mode === "qr" && !number) {
+          pairingRequested = true;
+          if (qr) {
+            result.qr = qr;
+            finish();
+          }
+        }
+
+        // Pairing code - once, and only if not already registered
+        if (
+          mode === "pair" &&
+          number &&
+          !pairingRequested &&
+          !state.creds.registered
+        ) {
+          pairingRequested = true;
+          try {
+            const pairingCode = await sock.requestPairingCode(number);
+            result.pairingCode = pairingCode;
+            finish();
+          } catch (e) {
+            console.error("pair error:", e.message);
+            finish();
+          }
+        }
+
+        // Connected - send session ID
+        if (connection === "open") {
+          console.log("[wa] connected as", sock.user?.id);
+          opened = true;
+          clearTimeout(idle);
+          try {
+            await delay(5000);
+
+            const selfJid = selfJidFrom(sock);
+            if (!selfJid) {
+              throw new Error("sock.user.id is missing; cannot send auth");
+            }
+            if (selfJid !== sock.user?.id) {
+              console.log("[wa] normalized self jid:", selfJid);
+            }
+
+            const authFile = localAuthFile(auth, sessionId);
+            if (authFile) {
+              await auth.saveCreds();
+              await flushAuth(auth);
+              const fileData = readFileSync(authFile.path);
+              console.log("[wa] sending auth file:", authFile.path);
+              await sock.sendMessage(selfJid, {
+                document: fileData,
+                mimetype: "application/json",
+                fileName: authFile.fileName,
+                caption: `🔐 WhatsApp Auth File (${authFile.adapter})\n\n⚠️ Do not share this file with anyone.`,
+              });
+            } else {
+              await sock.sendMessage(selfJid, {
+                text: `🔐 Session ID:\n\n${sessionId}`,
+              });
+
+              await sock.sendMessage(selfJid, {
+                text: "⚠️ Do not share this ID with anyone.",
+              });
+            }
+
+            await delay(2000);
+            await flushAuth(auth);
+            sock.end(undefined);
+          } catch (e) {
+            console.error("session failed:", e.message);
+          }
+        }
+
+        // Disconnect handling
+        if (connection === "close") {
+          clearTimeout(idle);
+          const code = lastDisconnect?.error?.output?.statusCode;
+          const is515 = code === 515;
+
+          await flushAuth(auth).catch(console.error);
+
+          if (is515 || code === DisconnectReason.restartRequired) {
+            console.log("[wa] restart required:", code);
+            await closeAuth(auth).catch(console.error);
+            linkWhatsApp(mode, number, sessionId, null, authOptions).catch(
+              console.error,
+            );
+          } else if (code === DisconnectReason.loggedOut) {
+            console.log("[wa] logged out");
+            await closeAuth(auth).catch(console.error);
+          } else {
+            await closeAuth(auth).catch(console.error);
+          }
+        }
+      },
+    );
+  });
+}
+
+// ─────────────────────────────────────────────
+// Routes
+// ─────────────────────────────────────────────
+app.post("/pair", async (req, res, next) => {
+  try {
+    const number = String(req.body?.number || "").replace(/[^0-9]/g, "");
+    if (!number)
+      return res.status(400).json({ error: 'body: {"number":"919876543210"}' });
+
+    const customSession = sanitizeSessionId(req.body?.sessionId);
+    const authOptions = {
+      adapter: String(req.body?.adapter || "").trim(),
+      databaseUrl: String(req.body?.databaseUrl || "").trim(),
+    };
+    const auth = customSession
+      ? await acquireSessionAuth(customSession, authOptions)
+      : null;
+    const result = await linkWhatsApp(
+      "pair",
+      number,
+      customSession,
+      auth,
+      authOptions,
+    );
+    return res.json({
+      pairingCode: result.pairingCode,
+      sessionId: result.sessionId,
+      note: result.pairingCode ? "code generated" : "code not generated",
+    });
+  } catch (e) {
+    return next(e);
+  }
+});
+
+app.get("/qr", async (req, res, next) => {
+  try {
+    if ((req.headers.accept || "").includes("text/html")) {
+      return serveIndex(res);
+    }
+    const customSession = sanitizeSessionId(req.query?.sessionId);
+    const authOptions = {
+      adapter: String(req.query?.adapter || "").trim(),
+      databaseUrl: String(req.query?.databaseUrl || "").trim(),
+    };
+    const auth = customSession
+      ? await acquireSessionAuth(customSession, authOptions)
+      : null;
+    const result = await linkWhatsApp(
+      "qr",
+      null,
+      customSession,
+      auth,
+      authOptions,
+    );
+    return res.json({
+      qr: result.qr,
+      sessionId: result.sessionId,
+      note: result.qr ? "qr ready" : "qr not ready yet — retry",
+    });
+  } catch (e) {
+    return next(e);
+  }
+});
+
+app.get("/health", (req, res) => {
+  res.json({ ok: true, port: PORT });
+});
+
+function serveIndex(res) {
+  try {
+    return res
+      .type("text/html")
+      .send(readFileSync(join("public", "index.html"), "utf-8"));
+  } catch {
+    return res.status(500).json({ error: "index.html missing" });
+  }
+}
+
+app.get("/", (req, res) => serveIndex(res));
+app.get("/pair", (req, res) => serveIndex(res));
+
+app.use((req, res) => {
+  res.status(404).json({ error: "not found" });
+});
+
+// Central error handler — e.status (400/409/413) behaves the same as server.js
+app.use((err, req, res, next) => {
+  console.error(`${req.path} error:`, err.message);
+  res.status(err.status || 500).json({ error: err.message });
+});
+
+app.listen(PORT, () => {
+  console.log(`[api] http://localhost:${PORT}`);
+  console.log(`[auth] ${authStorageLabel()}`);
+});

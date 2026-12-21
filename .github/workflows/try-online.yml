@@ -1,0 +1,64 @@
+name: Try Online (tunnel)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  serve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Restore WhatsApp session
+        uses: actions/cache@v4
+        with:
+          path: |
+            auth_info
+            sessions
+          key: wa-session-${{ github.run_id }}
+          restore-keys: wa-session-
+
+      - name: Start server + cloudflared tunnel
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          curl -sLo cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+          chmod +x cloudflared
+          node server.js &
+          ./cloudflared tunnel --url http://localhost:8000 > tunnel.log 2>&1 &
+          PUBLIC_URL=""
+          for i in $(seq 1 30); do
+            PUBLIC_URL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' tunnel.log | head -1)
+            if [ -n "$PUBLIC_URL" ]; then break; fi
+            sleep 2
+          done
+          if [ -z "$PUBLIC_URL" ]; then
+            echo "::error::tunnel was not created"
+            cat tunnel.log
+            exit 1
+          fi
+          echo "=========================================================="
+          echo "  PUBLIC URL: $PUBLIC_URL"
+          echo "  (This URL is only valid for this run — it dies when the run ends)"
+          echo "=========================================================="
+          keep_alive_end=$(( $(date +%s) + 19000 ))
+          while [ "$(date +%s)" -lt "$keep_alive_end" ]; do
+            sleep 60
+          done
+
+      - name: Save WhatsApp session
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            auth_info
+            sessions
+          key: wa-session-${{ github.run_id }}

@@ -1,0 +1,72 @@
+name: Yarn
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      keep_alive_minutes:
+        description: "How many minutes to keep the server running (after the health check)"
+        required: false
+        default: "30"
+
+jobs:
+  yarn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Enable Yarn 4
+        run: |
+          corepack enable
+          corepack prepare yarn@stable --activate
+          yarn --version
+
+      - name: Install dependencies
+        env:
+          ANYA_SKIP_ENGINE_CHECK: "1"
+        run: yarn install
+
+      - name: Start server (yarn start) + keep alive
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgresql://placeholder:placeholder@localhost:5432/postgres' }}
+          KEEP_ALIVE_MINUTES: ${{ github.event_name == 'workflow_dispatch' && inputs.keep_alive_minutes || 10 }}
+        run: |
+          yarn start &
+          SERVER_PID=$!
+          UP=0
+          for i in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health > /tmp/health.json 2>/dev/null; then
+              UP=1
+              echo "--- /health (boot) ---"
+              cat /tmp/health.json
+              grep -q '"ok":true' /tmp/health.json
+              break
+            fi
+            sleep 2
+          done
+          if [ "$UP" != "1" ]; then
+            echo "::error::server did not respond on /health within 60s"
+            kill $SERVER_PID
+            exit 1
+          fi
+          echo "🚀 Server running for ${KEEP_ALIVE_MINUTES} minutes..."
+          END=$(( $(date +%s) + KEEP_ALIVE_MINUTES * 60 ))
+          while true; do
+            NOW=$(date +%s)
+            if [ "$NOW" -ge "$END" ]; then break; fi
+            REMAIN=$(( (END - NOW) / 60 + 1 ))
+            H=$(curl -fsS http://localhost:8000/health | head -c 140 || echo down)
+            echo "[keep-alive] ~${REMAIN} min baaki | /health: $H"
+            sleep 60
+          done
+          echo "--- /health (finish) ---"
+          curl -fsS http://localhost:8000/health || true
+          kill $SERVER_PID

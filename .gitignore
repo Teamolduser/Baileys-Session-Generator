@@ -1,0 +1,11 @@
+node_modules/
+auth_info/
+sessions/
+.env
+*.db
+*.nedb
+serviceAccount*.json
+.pnp.*
+.yarn/install-state.gz
+.yarn/unplugged/
+.yarn/cache/

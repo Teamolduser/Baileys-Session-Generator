@@ -1,4 +1,4 @@
-FROM node:lts
+FROM node:24
 
 RUN apt update
 RUN apt upgrade -y

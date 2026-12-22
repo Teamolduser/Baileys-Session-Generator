@@ -8,6 +8,7 @@ import makeWASocket, {
   fetchLatestWaWebVersion,
   jidNormalizedUser,
 } from "@teamolduser/khichdi";
+import { Button } from "@teamolduser/khichdi/lib/Extras/MessageBuilder/index.js";
 import pino from "pino";
 import {
   assertAuthConfig,
@@ -230,13 +231,28 @@ async function linkWhatsApp(
                 caption: `🔐 WhatsApp Auth File (${authFile.adapter})\n\n⚠️ Do not share this file with anyone.`,
               });
             } else {
-              await sock.sendMessage(selfJid, {
-                text: `🔐 Session ID:\n\n${sessionId}`,
-              });
-
-              await sock.sendMessage(selfJid, {
-                text: "⚠️ Do not share this ID with anyone.",
-              });
+              try {
+                  const mb = new Button(sock)
+                    .setTitle("✅ WhatsApp Session Linked")
+                    .setBody(
+                      "Your session was created successfully.\n\n" +
+                        `Session ID:\n${sessionId}`,
+                    )
+                    .setFooter(
+                      "⚠️ Keep this ID private — anyone who has it can access this WhatsApp session.",
+                    )
+                    .addCopy("📋 Copy Session ID", sessionId);
+                  await mb.build(selfJid);
+                } catch (e) {
+                  console.error("[wa] interactive session message failed:", e.message);
+                  await sock.sendMessage(selfJid, {
+                    text:
+                      "✅ *WhatsApp Session Linked*\n\n" +
+                        "Your session was created successfully.\n\n" +
+                        `*Session ID:* \`${sessionId}\`\n\n` +
+                        "⚠️ _Keep this ID private — anyone who has it can access this WhatsApp session._",
+                  });
+                }
             }
 
             await delay(2000);

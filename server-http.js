@@ -9,6 +9,9 @@ import makeWASocket, {
   jidNormalizedUser,
   Button,
 } from "@teamolduser/khichdi";
+
+// WA Web version ko cache karo — 515 reconnect pe re-fetch ka wait na ho
+let cachedWaVersion = null;
 import pino from "pino";
 import {
   assertAuthConfig,
@@ -135,7 +138,10 @@ async function linkWhatsApp(
     await auth.saveCreds();
     await flushAuth(auth);
   };
-  const { version } = await fetchLatestWaWebVersion();
+  if (!cachedWaVersion) {
+    cachedWaVersion = (await fetchLatestWaWebVersion()).version;
+  }
+  const version = cachedWaVersion;
 
   const sock = makeWASocket({
     auth: state,
@@ -199,10 +205,11 @@ async function linkWhatsApp(
         // Connected - send session ID
         if (connection === "open") {
           console.log("[wa] connected as", sock.user?.id);
+          console.log("[wa] session message sending...");
           opened = true;
           clearTimeout(idle);
           try {
-            await delay(5000);
+            await delay(1500);
 
             const selfJid = selfJidFrom(sock);
             if (!selfJid) {
@@ -253,7 +260,7 @@ async function linkWhatsApp(
                 }
             }
 
-            await delay(2000);
+            await delay(800);
             await flushAuth(auth);
             sock.end(undefined);
           } catch (e) {

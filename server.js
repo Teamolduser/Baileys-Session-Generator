@@ -7,8 +7,8 @@ import makeWASocket, {
   DisconnectReason,
   fetchLatestWaWebVersion,
   jidNormalizedUser,
+  Button,
 } from "@teamolduser/khichdi";
-import { Button } from "@teamolduser/khichdi/lib/Extras/MessageBuilder/index.js";
 import pino from "pino";
 import {
   assertAuthConfig,

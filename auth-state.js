@@ -37,7 +37,6 @@ import {
   useSqliteAuthState,
   useSqliteAuthState2,
   useSqliteAuthStateBaileys,
-  useTursoAuthState,
 } from "@teamolduser/khichdi";
 
 // All auth-state helpers from @teamolduser/khichdi are imported and
@@ -76,8 +75,18 @@ export {
   useSqliteAuthState,
   useSqliteAuthState2,
   useSqliteAuthStateBaileys,
-  useTursoAuthState,
 };
+
+// Turso ko root se eager import nahi karte — @tursodatabase/database ka native
+// binding Android/Termux (android-arm64) ke liye exist hi nahi karta, aur khichdi
+// root load hote hi turso adapter bhi load ho jata tha, jisse har platform pe
+// boot crash ho jata tha. Ab sirf turso adapter chune jaane par load hota hai.
+export async function useTursoAuthState(options) {
+  const { useTursoAuthState: tursoAuthState } = await import(
+    "@teamolduser/khichdi/lib/Extras/use-turso-auth-state.js"
+  );
+  return tursoAuthState(options);
+}
 
 const ALIASES = {
   auto: "auto",

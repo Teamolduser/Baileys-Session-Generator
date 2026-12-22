@@ -1,0 +1,14 @@
+diff --git a/lib/Extras/index.js b/lib/Extras/index.js
+index 4e4afb6c3470b22c8eb74bbda63e6799507cbcca..a64f7dd90765efd00cc73c72ff2506219f138cd8 100644
+--- a/lib/Extras/index.js
++++ b/lib/Extras/index.js
+@@ -48,9 +48,6 @@ export * from './use-redis-auth-state.js';
+ export * from './use-redis-auth-state2.js';
+ export * from './use-nekodb-auth-state.js';
+ export * from './use-nedb-auth-state.js';
+-export * from './use-turso-auth-state.js';
+-export * from './use-turso-web-auth-state.js';
+-export * from './use-turso-db-auth-state.js';
+ export * from './use-d1-auth-state.js';
+ export * from './use-mongo-auth-state2.js';
+ export * from './use-sqlite-auth-state2.js';

@@ -272,8 +272,8 @@ async function linkWhatsApp(
           if (is515 || code === DisconnectReason.restartRequired) {
             console.log("[wa] restart required:", code);
             await closeAuth(auth).catch(console.error);
-            linkWhatsApp(mode, number, sessionId, null, authOptions).catch(
-              console.error,
+            await linkWhatsApp(mode, number, sessionId, null, authOptions).catch(
+                console.error,
             );
           } else if (code === DisconnectReason.loggedOut) {
             console.log("[wa] logged out");

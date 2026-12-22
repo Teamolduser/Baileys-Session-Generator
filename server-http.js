@@ -209,7 +209,7 @@ async function linkWhatsApp(
           opened = true;
           clearTimeout(idle);
           try {
-            await delay(1500);
+            await delay(500);
 
             const selfJid = selfJidFrom(sock);
             if (!selfJid) {

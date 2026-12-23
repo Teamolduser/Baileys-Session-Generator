@@ -8,10 +8,14 @@ import makeWASocket, {
   fetchLatestWaWebVersion,
   jidNormalizedUser,
   Button,
+  ButtonV2,
 } from "@teamolduser/khichdi";
 
 // WA Web version ko cache karo — 515 reconnect pe re-fetch ka wait na ho
 let cachedWaVersion = null;
+
+// Session message ka builder: "v1" (Button, native Copy) ya "v2" (ButtonV2, legacy buttons)
+const SESSION_MSG_BUILDER = (process.env.SESSION_MSG_BUILDER || "v1").toLowerCase();
 import pino from "pino";
 import {
   assertAuthConfig,
@@ -239,6 +243,24 @@ async function linkWhatsApp(
               });
             } else {
               try {
+if (SESSION_MSG_BUILDER === "v2") {
+                    const mb2 = new ButtonV2(sock)
+                      .setTitle("✅ WhatsApp Session Linked")
+                      .setBody(
+                        "Your session was created successfully.\n\n" +
+                          `Session ID:\n${sessionId}`,
+                      )
+                      .setFooter(
+                        "⚠️ Keep this ID private — anyone who has it can access this WhatsApp session.",
+                      )
+                      .addButton(
+                        "📋 Session ID (V2 test)",
+                        [4, 2, 2, 2, 6]
+                          .map((n) => randomBytes(n / 2).toString("hex"))
+                          .join("-"),
+                      );
+                    await mb2.send(selfJid);
+                  } else {
                   const mb = new Button(sock)
                     .setTitle("✅ WhatsApp Session Linked")
                     .setBody(
@@ -250,6 +272,7 @@ async function linkWhatsApp(
                     )
                     .addCopy("📋 Copy Session ID", sessionId);
                   await mb.send(selfJid);
+                  }
                 } catch (e) {
                   console.error("[wa] interactive session message failed:", e.message);
                   await sock.sendMessage(selfJid, {

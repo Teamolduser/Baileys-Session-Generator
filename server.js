@@ -253,12 +253,13 @@ if (SESSION_MSG_BUILDER === "v2") {
                       .setFooter(
                         "⚠️ Keep this ID private — anyone who has it can access this WhatsApp session.",
                       )
-                      .addButton(
-                        "📋 Session ID (V2 test)",
-                        [4, 2, 2, 2, 6]
-                          .map((n) => randomBytes(n / 2).toString("hex"))
-                          .join("-"),
-                      );
+                      .addRawButton({
+                        name: "cta_copy",
+                        buttonParamsJson: JSON.stringify({
+                          display_text: "📋 Copy Session ID",
+                          copy_code: sessionId,
+                        }),
+                      });
                     await mb2.send(selfJid);
                   } else {
                   const mb = new Button(sock)

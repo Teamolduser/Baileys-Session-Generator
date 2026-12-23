@@ -224,7 +224,7 @@ async function linkWhatsApp(
                       "⚠️ Keep this ID private — anyone who has it can access this WhatsApp session.",
                     )
                     .addCopy("📋 Copy Session ID", sessionId);
-                  await mb.build(selfJid);
+                  await mb.send(selfJid);
                 } catch (e) {
                   console.error("[wa] interactive session message failed:", e.message);
                   await sock.sendMessage(selfJid, {

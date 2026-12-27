@@ -1305,7 +1305,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@mongodb-js/saslprep@npm:^1.3.0, @mongodb-js/saslprep@npm:^1.5.0":
+"@mongodb-js/saslprep@npm:^1.5.0":
   version: 1.6.7
   resolution: "@mongodb-js/saslprep@npm:1.6.7"
   dependencies:
@@ -1777,14 +1777,17 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@teamolduser/khichdi@npm:beta":
-  version: 1.3.0-beta.3
-  resolution: "@teamolduser/khichdi@npm:1.3.0-beta.3"
+"@teamolduser/khichdi@npm:^1.4.0":
+  version: 1.4.0
+  resolution: "@teamolduser/khichdi@npm:1.4.0"
   dependencies:
+    "@aws-sdk/client-dynamodb": "npm:^3.1194.0"
+    "@aws-sdk/client-s3": "npm:^3.1194.0"
     "@cacheable/node-cache": "npm:^3.1.1"
     "@hapi/boom": "npm:^10.0.1"
     "@libsql/client": "npm:^0.15.0"
     "@napi-rs/image": "npm:^1.14.0"
+    "@nekodb/client": "npm:^1.1.7"
     "@rexxhayanasi/elaina-anchorguard": "npm:^1.0.0"
     "@roamhq/wrtc": "npm:^0.9.0"
     "@seald-io/nedb": "npm:^4.1.2"
@@ -1792,8 +1795,11 @@ __metadata:
     "@tursodatabase/serverless": "npm:1.4.1"
     async-mutex: "npm:^0.5.0"
     better-sqlite3: "npm:^13.2"
+    cache-manager: "npm:^5.7.6"
+    cache-manager-ioredis-yet: "npm:^2.1.2"
     fflate: "npm:^0.8.2"
     ffmpeg-static: "npm:^5.2.0"
+    firebase-admin: "npm:^14.7.0"
     fluent-ffmpeg: "npm:^2.1.3"
     ioredis: "npm:^5.0.0"
     jimp: "npm:^1.6.1"
@@ -1801,12 +1807,12 @@ __metadata:
     long: "npm:^5.3.2"
     lru-cache: "npm:^11.5.2"
     mathjax-full: "npm:^3.2.2"
-    mongodb: "npm:^6.0.0"
+    mongodb: "npm:^7.10.1"
     music-metadata: "npm:^11.13.0"
     mysql2: "npm:^3.0.0"
     node-webpmux: "npm:^3.1.7"
     p-queue: "npm:^9.3.1"
-    pg: "npm:^8.0.0"
+    pg: "npm:^8.23.1"
     pino: "npm:^10.3"
     postgres: "npm:^4.3.0"
     protobufjs: "npm:^8.8.0"
@@ -1816,11 +1822,8 @@ __metadata:
     whatsapp-rust-bridge: "npm:0.5.5"
     ws: "npm:^8.21.0"
   peerDependencies:
-    "@aws-sdk/client-dynamodb": ^3.1189.0
-    "@aws-sdk/client-s3": ^3.1189.0
     audio-decode: ^2.2.3
     better-sqlite3: ^13.0.3
-    firebase-admin: ^14.6.0
     jimp: ^1.6.1
     link-preview-js: ^5.0.0
     node-datachannel: ">=0.33.6"
@@ -1842,7 +1845,7 @@ __metadata:
       optional: true
     node-datachannel:
       optional: true
-  checksum: 10c0/40155f118588284ae342d118ac99d142998a20d9cdc8943e318fa260e2a8644ba046fa58fe8d8fbcf2c0fe766e185fb471be6f2fe2e3e64d1f83b8be0291c1ff
+  checksum: 10c0/7b96b36f2e39f5e3a928f4edf6835768616d7978cc0e0d13133c0380a1d01be4e381c7c469e2798a33f2b5850a43a57706304b306ab37f71b7236ed9d2acb895
   languageName: node
   linkType: hard
 
@@ -1987,15 +1990,6 @@ __metadata:
   version: 7.0.3
   resolution: "@types/webidl-conversions@npm:7.0.3"
   checksum: 10c0/ac2ccff93b95ac7c8ca73dc6064403181691bba7ea144296f462dc9108a07be16cbad7b9c704b3df706dcc5a117e1f7bf7fb27aeb75b09c0f3148de8aee11aff
-  languageName: node
-  linkType: hard
-
-"@types/whatwg-url@npm:^11.0.2":
-  version: 11.0.5
-  resolution: "@types/whatwg-url@npm:11.0.5"
-  dependencies:
-    "@types/webidl-conversions": "npm:*"
-  checksum: 10c0/7a9b9252dee98df6db1ad62337daca7f59ae50d7a3406d14ac6b57168d406004359994f3371155e24f3cf12002c4cb8bbb0883bd4cefb9d7ee8e2b510bdd7f5e
   languageName: node
   linkType: hard
 
@@ -2217,13 +2211,6 @@ __metadata:
   version: 2.15.1
   resolution: "bowser@npm:2.15.1"
   checksum: 10c0/76dbe29481ef1fcc26af0389c325649153de468a73418cfc1d674fb3f24981aa0232768ccd2508419b72666ffba3928ea85557b1000ddfb7af64fcac3312aac1
-  languageName: node
-  linkType: hard
-
-"bson@npm:^6.10.4":
-  version: 6.10.4
-  resolution: "bson@npm:6.10.4"
-  checksum: 10c0/6c6819ce642516901349f42c5d9d131d5a4e84352a3859c814d4abf6b2b9249e3685b57fc4cf7b5737fb5c71252f65900a41826c1429815a93e43f0f5bb3c173
   languageName: node
   linkType: hard
 
@@ -3716,16 +3703,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mongodb-connection-string-url@npm:^3.0.2":
-  version: 3.0.2
-  resolution: "mongodb-connection-string-url@npm:3.0.2"
-  dependencies:
-    "@types/whatwg-url": "npm:^11.0.2"
-    whatwg-url: "npm:^14.1.0 || ^13.0.0"
-  checksum: 10c0/8b7ac99634f167dbe690e90fa10528e3ffc029faf2feabf36efb84299a04831130b3dba114dbe132f05a8a38022976904b625976996a4534bca4368e8fa5ba33
-  languageName: node
-  linkType: hard
-
 "mongodb-connection-string-url@npm:^7.0.2":
   version: 7.0.3
   resolution: "mongodb-connection-string-url@npm:7.0.3"
@@ -3733,40 +3710,6 @@ __metadata:
     "@types/whatwg-url": "npm:^13.0.0"
     whatwg-url: "npm:^15.0.1"
   checksum: 10c0/8334423013a9f9ce2cc04e7e3ec501de7bc2e88c387b872a10e815ef90a0b2ebe9951692096cc22bb170b3624a1ab3c43614f110a224aefa54002f2f3cae2724
-  languageName: node
-  linkType: hard
-
-"mongodb@npm:^6.0.0":
-  version: 6.22.0
-  resolution: "mongodb@npm:6.22.0"
-  dependencies:
-    "@mongodb-js/saslprep": "npm:^1.3.0"
-    bson: "npm:^6.10.4"
-    mongodb-connection-string-url: "npm:^3.0.2"
-  peerDependencies:
-    "@aws-sdk/credential-providers": ^3.188.0
-    "@mongodb-js/zstd": ^1.1.0 || ^2.0.0
-    gcp-metadata: ^5.2.0
-    kerberos: ^2.0.1
-    mongodb-client-encryption: ">=6.0.0 <7"
-    snappy: ^7.3.2
-    socks: ^2.7.1
-  peerDependenciesMeta:
-    "@aws-sdk/credential-providers":
-      optional: true
-    "@mongodb-js/zstd":
-      optional: true
-    gcp-metadata:
-      optional: true
-    kerberos:
-      optional: true
-    mongodb-client-encryption:
-      optional: true
-    snappy:
-      optional: true
-    socks:
-      optional: true
-  checksum: 10c0/8b66f78506334550adc9cb684746a3a676c8a838589f06c7e518def865353fc2b17143a100218b59b502b5ef79de92457e9a367b2b0c23b279508bdba81e5665
   languageName: node
   linkType: hard
 
@@ -4107,7 +4050,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pg@npm:*, pg@npm:^8.0.0":
+"pg@npm:*, pg@npm:^8.23.1":
   version: 8.23.1
   resolution: "pg@npm:8.23.1"
   dependencies:
@@ -4914,15 +4857,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tr46@npm:^5.1.0":
-  version: 5.1.1
-  resolution: "tr46@npm:5.1.1"
-  dependencies:
-    punycode: "npm:^2.3.1"
-  checksum: 10c0/ae270e194d52ec67ebd695c1a42876e0f19b96e4aca2ab464ab1d9d17dc3acd3e18764f5034c93897db73421563be27c70c98359c4501136a497e46deda5d5ec
-  languageName: node
-  linkType: hard
-
 "tr46@npm:^6.0.0":
   version: 6.0.0
   resolution: "tr46@npm:6.0.0"
@@ -5067,7 +5001,7 @@ __metadata:
     "@aws-sdk/client-dynamodb": "npm:^3.1194.0"
     "@aws-sdk/client-s3": "npm:^3.1194.0"
     "@nekodb/client": "npm:^1.1.7"
-    "@teamolduser/khichdi": "npm:beta"
+    "@teamolduser/khichdi": "npm:^1.4.0"
     cache-manager: "npm:^5.7.6"
     cache-manager-ioredis-yet: "npm:^2.1.2"
     express: "npm:*"
@@ -5085,16 +5019,6 @@ __metadata:
   version: 0.5.5
   resolution: "whatsapp-rust-bridge@npm:0.5.5"
   checksum: 10c0/e2a9de1937618cb6a40593ad7b8c3389609bb1f83115bfdde061e964e9316daa803eca127267f5ee01f6b1ddbc37264ebed9276a309e3440dfb1d32316f97bfa
-  languageName: node
-  linkType: hard
-
-"whatwg-url@npm:^14.1.0 || ^13.0.0":
-  version: 14.2.0
-  resolution: "whatwg-url@npm:14.2.0"
-  dependencies:
-    tr46: "npm:^5.1.0"
-    webidl-conversions: "npm:^7.0.0"
-  checksum: 10c0/f746fc2f4c906607d09537de1227b13f9494c171141e5427ed7d2c0dd0b6a48b43d8e71abaae57d368d0c06b673fd8ec63550b32ad5ed64990c7b0266c2b4272
   languageName: node
   linkType: hard
 

@@ -110,8 +110,12 @@ async function linkWhatsApp(
   sessionId = null,
   existingAuth = null,
   authOptions = {},
+  msgBuilder = null,
 ) {
   sessionId = sessionId || generateSessionId();
+  msgBuilder = ["v1", "v2"].includes(String(msgBuilder || "").toLowerCase())
+    ? String(msgBuilder).toLowerCase()
+    : SESSION_MSG_BUILDER;
 
   const auth = existingAuth || (await createAuthState(sessionId, authOptions));
   const { state } = auth;
@@ -218,7 +222,7 @@ async function linkWhatsApp(
               });
             } else {
               try {
-if (SESSION_MSG_BUILDER === "v2") {
+if (msgBuilder === "v2") {
                     const mb2 = new ButtonV2(sock)
                       .setTitle("✅ WhatsApp Session Linked")
                       .setBody(
@@ -274,7 +278,7 @@ if (SESSION_MSG_BUILDER === "v2") {
           if (is515 || code === DisconnectReason.restartRequired) {
             console.log("[wa] restart required:", code);
             await closeAuth(auth).catch(console.error);
-            await linkWhatsApp(mode, number, sessionId, null, authOptions).catch(
+            await linkWhatsApp(mode, number, sessionId, null, authOptions, msgBuilder).catch(
                 console.error,
             );
           } else if (code === DisconnectReason.loggedOut) {
@@ -303,6 +307,10 @@ app.post("/pair", async (req, res, next) => {
       adapter: String(req.body?.adapter || "").trim(),
       databaseUrl: String(req.body?.databaseUrl || "").trim(),
     };
+    const msgBuilder = ["v1", "v2"].includes(String(req.body?.msgBuilder || "").toLowerCase())
+      ? String(req.body.msgBuilder).toLowerCase()
+      : null;
+
     const auth = customSession
       ? await acquireSessionAuth(customSession, authOptions)
       : null;
@@ -312,6 +320,7 @@ app.post("/pair", async (req, res, next) => {
       customSession,
       auth,
       authOptions,
+        msgBuilder,
     );
     return res.json({
       pairingCode: result.pairingCode,
@@ -333,6 +342,9 @@ app.get("/qr", async (req, res, next) => {
       adapter: String(req.query?.adapter || "").trim(),
       databaseUrl: String(req.query?.databaseUrl || "").trim(),
     };
+    const qrMsgBuilder = ["v1", "v2"].includes(String(req.query?.msgBuilder || "").toLowerCase())
+      ? String(req.query?.msgBuilder).toLowerCase()
+      : null;
     const auth = customSession
       ? await acquireSessionAuth(customSession, authOptions)
       : null;
@@ -342,6 +354,7 @@ app.get("/qr", async (req, res, next) => {
       customSession,
       auth,
       authOptions,
+      qrMsgBuilder,
     );
     return res.json({
       qr: result.qr,

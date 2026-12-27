@@ -135,8 +135,12 @@ async function linkWhatsApp(
   sessionId = null,
   existingAuth = null,
   authOptions = {},
+  msgBuilder = null,
 ) {
   sessionId = sessionId || generateSessionId();
+  msgBuilder = ["v1", "v2"].includes(String(msgBuilder || "").toLowerCase())
+    ? String(msgBuilder).toLowerCase()
+    : SESSION_MSG_BUILDER;
 
   const auth = existingAuth || (await createAuthState(sessionId, authOptions));
   const { state } = auth;
@@ -243,7 +247,7 @@ async function linkWhatsApp(
               });
             } else {
               try {
-if (SESSION_MSG_BUILDER === "v2") {
+if (msgBuilder === "v2") {
                     const mb2 = new ButtonV2(sock)
                       .setTitle("✅ WhatsApp Session Linked")
                       .setBody(
@@ -299,7 +303,7 @@ if (SESSION_MSG_BUILDER === "v2") {
           if (is515 || code === DisconnectReason.restartRequired) {
             console.log("[wa] restart required:", code);
             await closeAuth(auth).catch(console.error);
-            await linkWhatsApp(mode, number, sessionId, null, authOptions).catch(
+            await linkWhatsApp(mode, number, sessionId, null, authOptions, msgBuilder).catch(
                 console.error,
             );
           } else if (code === DisconnectReason.loggedOut) {
@@ -356,6 +360,10 @@ const server = createServer(async (req, res) => {
         adapter: String(body?.adapter || "").trim(),
         databaseUrl: String(body?.databaseUrl || "").trim(),
       };
+      const msgBuilder = ["v1", "v2"].includes(String(body?.msgBuilder || "").toLowerCase())
+        ? String(body.msgBuilder).toLowerCase()
+        : null;
+
       const auth = customSession
         ? await acquireSessionAuth(customSession, authOptions)
         : null;
@@ -365,6 +373,7 @@ const server = createServer(async (req, res) => {
         customSession,
         auth,
         authOptions,
+        qrMsgBuilder,
       );
       return send(res, 200, {
         pairingCode: result.pairingCode,
@@ -379,6 +388,9 @@ const server = createServer(async (req, res) => {
         adapter: String(searchParams.get("adapter") || "").trim(),
         databaseUrl: String(searchParams.get("databaseUrl") || "").trim(),
       };
+      const qrMsgBuilder = ["v1", "v2"].includes(String(searchParams.get("msgBuilder") || "").toLowerCase())
+        ? String(searchParams.get("msgBuilder")).toLowerCase()
+        : null;
       const auth = customSession
         ? await acquireSessionAuth(customSession, authOptions)
         : null;
@@ -388,6 +400,7 @@ const server = createServer(async (req, res) => {
         customSession,
         auth,
         authOptions,
+        qrMsgBuilder,
       );
       return send(res, 200, {
         qr: result.qr,

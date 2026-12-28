@@ -141,7 +141,7 @@ When you pass your own `pool`, the adapter never closes it.
 ## How this repo uses it
 
 ```js
-// server.js
+// src/server.js
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
 
 const { state, saveCreds } = await usePostgresAuthState({

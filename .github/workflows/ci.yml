@@ -26,14 +26,14 @@ jobs:
         run: npm install
 
       - name: Syntax check
-        run: node --check server.js
+        run: node --check src/server.js
 
       - name: Smoke test (boot + /health) + keep alive
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgresql://placeholder:placeholder@localhost:5432/postgres' }}
           KEEP_ALIVE_MINUTES: ${{ github.event_name == 'workflow_dispatch' && inputs.keep_alive_minutes || 10 }}
         run: |
-          node server.js &
+          node src/server.js &
           SERVER_PID=$!
           UP=0
           for i in $(seq 1 20); do

@@ -7,7 +7,7 @@
 
 > **This repo's auth server defaults:** `DATABASE_URL` set → `usePostgresAuthState`; `DATABASE_URL` not set → `useSingleFileAuthState` (`AUTH_FILE`, default `auth_info/auth.json`). You can override with `AUTH_ADAPTER` or a custom module — see the [README](../README.md#choosing-another-adapter).
 >
-> `auth-state.js` imports and re-exports **all** auth-state helpers from `@teamolduser/khichdi@1.2.0` (26 `use*` hooks, 5 `make*` factories, and `migrateAuthState`). None are called automatically at startup — users decide which adapter to use.
+> `src/auth-state.js` imports and re-exports **all** auth-state helpers from `@teamolduser/khichdi@1.2.0` (26 `use*` hooks, 5 `make*` factories, and `migrateAuthState`). None are called automatically at startup — users decide which adapter to use.
 >
 > The web UI **Auth System** selector exposes every adapter (including variants). Local adapters need no Database URL; database/cloud adapters require their Database URL in the UI field — see the [README database URL formats](../README.md#database-url-formats-for-the-ui-selector).
 >

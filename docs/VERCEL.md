@@ -1,6 +1,6 @@
 # Vercel Deploy (Dockerfile container mode)
 
-Vercel **`"framework": "container"`** ke through **Dockerfile** build karta hai — poora `yarn start` server chalta hai, bilkul Railway/Render jaisa. `/pair`, `/qr`, `/health` sab `server.js` ke routes hain — koi alag functions ki zaroorat nahi.
+Vercel **`"framework": "container"`** ke through **Dockerfile** build karta hai — poora `yarn start` server chalta hai, bilkul Railway/Render jaisa. `/pair`, `/qr`, `/health` sab `src/server.js` ke routes hain — koi alag functions ki zaroorat nahi.
 
 Server `PORT` env padta hai (default 8000) — Vercel apna PORT khud set karta hai.
 
@@ -20,4 +20,4 @@ Server `PORT` env padta hai (default 8000) — Vercel apna PORT khud set karta h
 
 ## Old serverless functions (api/) wale version ke baare me
 
-Pehle ek serverless version tha (`api/` folder) — usme Vercel functions per-request chalte the aur background delivery/keep-alive guarantee nahi tha. Ab container mode hai to wo hata diya gaya hai — server.js hi sab handle karta hai.
+Pehle ek serverless version tha (`api/` folder) — usme Vercel functions per-request chalte the aur background delivery/keep-alive guarantee nahi tha. Ab container mode hai to wo hata diya gaya hai — src/server.js hi sab handle karta hai.

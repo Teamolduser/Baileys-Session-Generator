@@ -1,4 +1,4 @@
-import { createServer } from "node:http";
+import express from "express";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
@@ -84,47 +84,22 @@ async function acquireSessionAuth(sessionId, authOptions = {}) {
 }
 
 // ─────────────────────────────────────────────
-// Helpers
+// Express app
 // ─────────────────────────────────────────────
-const CORS = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
-};
+const app = express();
+app.disable("x-powered-by");
 
-function send(res, status, body, type = "application/json") {
-  res.writeHead(status, { ...CORS, "Content-Type": type });
-  res.end(type === "application/json" ? JSON.stringify(body) : body);
-}
-
-function readJson(req, limit = 1024 * 1024) {
-  return new Promise((resolve, reject) => {
-    let size = 0;
-    let failed = false;
-    const chunks = [];
-    req.on("data", (c) => {
-      if (failed) return; // keep draining so the 413 can be sent
-      size += c.length;
-      if (size > limit) {
-        failed = true;
-        return reject(
-          Object.assign(new Error("body too large"), { status: 413 }),
-        );
-      }
-      chunks.push(c);
-    });
-    req.on("end", () => {
-      if (failed) return;
-      if (!chunks.length) return resolve({});
-      try {
-        resolve(JSON.parse(Buffer.concat(chunks).toString("utf-8")));
-      } catch {
-        reject(Object.assign(new Error("invalid json"), { status: 400 }));
-      }
-    });
-    req.on("error", reject);
+app.use((req, res, next) => {
+  res.set({
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
   });
-}
+  if (req.method === "OPTIONS") return res.status(204).end();
+  next();
+});
+
+app.use(express.json({ limit: "1mb" }));
 
 // ─────────────────────────────────────────────
 // Core link function
@@ -321,106 +296,104 @@ if (msgBuilder === "v2") {
 // ─────────────────────────────────────────────
 // Routes
 // ─────────────────────────────────────────────
-const server = createServer(async (req, res) => {
-  const { pathname, searchParams } = new URL(req.url, "http://localhost");
-
-  if (req.method === "OPTIONS") {
-    res.writeHead(204, CORS);
-    return res.end();
-  }
-
+app.post("/pair", async (req, res, next) => {
   try {
-    const wantsHtml = (req.headers.accept || "").includes("text/html");
-    if (
-      req.method === "GET" &&
-      (pathname === "/" ||
-        pathname === "/pair" ||
-        (pathname === "/qr" && wantsHtml))
-    ) {
-      try {
-        return send(
-          res,
-          200,
-          readFileSync(join("public", "index.html"), "utf-8"),
-          "text/html",
-        );
-      } catch {
-        return send(res, 500, { error: "index.html missing" });
-      }
-    }
+    const number = String(req.body?.number || "").replace(/[^0-9]/g, "");
+    if (!number)
+      return res.status(400).json({ error: 'body: {"number":"919876543210"}' });
 
-    if (req.method === "POST" && pathname === "/pair") {
-      const body = await readJson(req);
-      const number = String(body?.number || "").replace(/[^0-9]/g, "");
-      if (!number)
-        return send(res, 400, { error: 'body: {"number":"919876543210"}' });
+    const customSession = sanitizeSessionId(req.body?.sessionId);
+    const authOptions = {
+      adapter: String(req.body?.adapter || "").trim(),
+      databaseUrl: String(req.body?.databaseUrl || "").trim(),
+    };
+    const msgBuilder = ["v1", "v2"].includes(String(req.body?.msgBuilder || "").toLowerCase())
+      ? String(req.body.msgBuilder).toLowerCase()
+      : null;
 
-      const customSession = sanitizeSessionId(body?.sessionId);
-      const authOptions = {
-        adapter: String(body?.adapter || "").trim(),
-        databaseUrl: String(body?.databaseUrl || "").trim(),
-      };
-      const msgBuilder = ["v1", "v2"].includes(String(body?.msgBuilder || "").toLowerCase())
-        ? String(body.msgBuilder).toLowerCase()
-        : null;
-
-      const auth = customSession
-        ? await acquireSessionAuth(customSession, authOptions)
-        : null;
-      const result = await linkWhatsApp(
-        "pair",
-        number,
-        customSession,
-        auth,
-        authOptions,
+    const auth = customSession
+      ? await acquireSessionAuth(customSession, authOptions)
+      : null;
+    const result = await linkWhatsApp(
+      "pair",
+      number,
+      customSession,
+      auth,
+      authOptions,
         msgBuilder,
-      );
-      return send(res, 200, {
-        pairingCode: result.pairingCode,
-        sessionId: result.sessionId,
-        note: result.pairingCode ? "code generated" : "code not generated",
-      });
-    }
-
-    if (req.method === "GET" && pathname === "/qr") {
-      const customSession = sanitizeSessionId(searchParams.get("sessionId"));
-      const authOptions = {
-        adapter: String(searchParams.get("adapter") || "").trim(),
-        databaseUrl: String(searchParams.get("databaseUrl") || "").trim(),
-      };
-      const qrMsgBuilder = ["v1", "v2"].includes(String(searchParams.get("msgBuilder") || "").toLowerCase())
-        ? String(searchParams.get("msgBuilder")).toLowerCase()
-        : null;
-      const auth = customSession
-        ? await acquireSessionAuth(customSession, authOptions)
-        : null;
-      const result = await linkWhatsApp(
-        "qr",
-        null,
-        customSession,
-        auth,
-        authOptions,
-        qrMsgBuilder,
-      );
-      return send(res, 200, {
-        qr: result.qr,
-        sessionId: result.sessionId,
-        note: result.qr ? "qr ready" : "qr not ready yet — retry",
-      });
-    }
-
-    if (req.method === "GET" && pathname === "/health") {
-      return send(res, 200, { ok: true, port: PORT });
-    }
-
-    return send(res, 404, { error: "not found" });
+    );
+    return res.json({
+      pairingCode: result.pairingCode,
+      sessionId: result.sessionId,
+      note: result.pairingCode ? "code generated" : "code not generated",
+    });
   } catch (e) {
-    console.error(`${pathname} error:`, e.message);
-    return send(res, e.status || 500, { error: e.message });
+    return next(e);
   }
 });
 
-server.listen(PORT, () => {
+app.get("/qr", async (req, res, next) => {
+  try {
+    if ((req.headers.accept || "").includes("text/html")) {
+      return serveIndex(res);
+    }
+    const customSession = sanitizeSessionId(req.query?.sessionId);
+    const authOptions = {
+      adapter: String(req.query?.adapter || "").trim(),
+      databaseUrl: String(req.query?.databaseUrl || "").trim(),
+    };
+    const qrMsgBuilder = ["v1", "v2"].includes(String(req.query?.msgBuilder || "").toLowerCase())
+      ? String(req.query?.msgBuilder).toLowerCase()
+      : null;
+    const auth = customSession
+      ? await acquireSessionAuth(customSession, authOptions)
+      : null;
+    const result = await linkWhatsApp(
+      "qr",
+      null,
+      customSession,
+      auth,
+      authOptions,
+      qrMsgBuilder,
+    );
+    return res.json({
+      qr: result.qr,
+      sessionId: result.sessionId,
+      note: result.qr ? "qr ready" : "qr not ready yet — retry",
+    });
+  } catch (e) {
+    return next(e);
+  }
+});
+
+app.get("/health", (req, res) => {
+  res.json({ ok: true, port: PORT });
+});
+
+function serveIndex(res) {
+  try {
+    return res
+      .type("text/html")
+      .send(readFileSync(join("public", "index.html"), "utf-8"));
+  } catch {
+    return res.status(500).json({ error: "index.html missing" });
+  }
+}
+
+app.get("/", (req, res) => serveIndex(res));
+app.get("/pair", (req, res) => serveIndex(res));
+
+app.use((req, res) => {
+  res.status(404).json({ error: "not found" });
+});
+
+// Central error handler — e.status (400/409/413) behaves the same as server.js
+app.use((err, req, res, next) => {
+  console.error(`${req.path} error:`, err.message);
+  res.status(err.status || 500).json({ error: err.message });
+});
+
+app.listen(PORT, () => {
   console.log(`[api] http://localhost:${PORT}`);
   console.log(`[auth] ${authStorageLabel()}`);
 });

@@ -2,9 +2,9 @@
 
 Ye app ek **long-running WhatsApp socket server** hai, isliye sirf wo platforms chalega jo Docker container 24/7 chala sakte hain. Port env `PORT` se aata hai (default 8000), health check `/health` pe hai.
 
-**Zaroori env:** `DATABASE_URL` (required — Postgres auth state). **Optional:** `SESSION_PREFIX`, `IDLE_TIMEOUT_MS`.
+**Zaroori env:** `DATABASE_URL` (required — Postgres auth state). **Optional:** `SESSION_PREFIX`, `SESSION_MSG_BUILDER` (`v1`/`v2`), `IDLE_TIMEOUT_MS`.
 
-> ⚠️ **Vercel supported nahi hai** — Vercel serverless hai: Docker container nahi chal sakta aur WhatsApp ka persistent socket connection bhi nahi. Railway/Render/Koyeb/Heroku use karo.
+> ⚠️ **Vercel sirf container mode me chalega** (`vercel.json` = `"framework": "container"` → Dockerfile build) — steps: [VERCEL.md](VERCEL.md). Serverless-functions mode supported nahi hai (persistent WhatsApp socket nahi ban sakta). Railway/Render/Koyeb/Heroku direct supported hain.
 
 ---
 
@@ -28,12 +28,14 @@ Note: **free plan pe service 15 min idle ke baad so jati hai** — WhatsApp sess
 ## Koyeb
 
 Option A (CLI):
+
 ```bash
 koyeb app init baileys-session-generator \
   --git github.com/Teamolduser/Baileys-Session-Generator \
   --dockerfile Dockerfile \
   --port 8000
 ```
+
 Option B (UI): [app.koyeb.com](https://app.koyeb.com) → **Create Service** → GitHub repo → build type **Dockerfile** → port `8000`, health check `/health` → `DATABASE_URL` env add karo → Deploy
 
 Config: `koyeb.yaml`
@@ -54,10 +56,10 @@ Heroku `heroku.yml` se Docker image build karta hai, `$PORT` env khud set karta 
 
 ## Kya kaam karega, kya nahi
 
-| Platform | Docker | Long-running socket | Status |
-|---|---|---|---|
-| Railway | ✅ | ✅ | `railway.json` |
-| Render | ✅ | ✅ (free me sleep) | `render.yaml` |
-| Koyeb | ✅ | ✅ | `koyeb.yaml` |
-| Heroku | ✅ | ✅ | `heroku.yml` |
-| Vercel | ❌ | ❌ (serverless) | supported nahi |
+| Platform | Docker              | Long-running socket | Status                                 |
+| -------- | ------------------- | ------------------- | -------------------------------------- |
+| Railway  | ✅                  | ✅                  | `railway.json`                         |
+| Render   | ✅                  | ✅ (free me sleep)  | `render.yaml`                          |
+| Koyeb    | ✅                  | ✅                  | `koyeb.yaml`                           |
+| Heroku   | ✅                  | ✅                  | `heroku.yml`                           |
+| Vercel   | ✅ (container mode) | ✅                  | `vercel.json` → [VERCEL.md](VERCEL.md) |

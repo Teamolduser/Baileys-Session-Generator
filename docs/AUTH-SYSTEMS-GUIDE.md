@@ -16,7 +16,7 @@ This guide explains how to use every **Auth System** available in the Baileys Se
    - Local/file options (SQLite, Single File, Multi File, NeDB…) don't need a Database URL.
    - If a Database URL is filled, you must select an Auth System first (it can't be left on Default).
 4. Pair WhatsApp (Pair Code or QR Scanner). You can also set a custom Session ID.
-5. Once linked, copy the **Session ID** (shown in the UI, and also sent to your WhatsApp Saved Messages).
+5. Once linked, copy the **Session ID** (shown in the UI with tap-to-copy, and also sent to your WhatsApp Saved Messages as an interactive message with a **📋 Copy Session ID** button — pick the builder with the **Message Builder** selector: `v1` native copy / `v2` legacy buttons).
 
 > **Important:** The bot must use the **same auth adapter / database / bucket / file** and the **same `session` value** as the auth server. That's what lets the bot read the session created here.
 
@@ -32,7 +32,7 @@ import makeWASocket from "@teamolduser/khichdi";
 const SESSION_ID = process.env.SESSION_ID; // e.g. "session_Xk3..." or "my-bot-01"
 
 // Pick the SAME adapter as the web UI / server and pass `session: SESSION_ID`
-const auth = await /* adapter call — see below */;
+const auth = await; /* adapter call — see below */
 
 const { state, saveCreds } = auth;
 const sock = makeWASocket({ auth: state });
@@ -45,34 +45,34 @@ The snippets below show the full `auth` call for each Auth System.
 
 ## 3. Quick reference
 
-| UI Auth System | khichdi adapter | Database URL required? | Server env fallback | Adapter doc |
-| -------------- | --------------- | ---------------------- | ------------------- | ----------- |
-| SQLite | `useSqliteAuthState2` | No | `SQLITE_PATH` / `AUTH_DB_PATH` | [useSQLiteAuthState.md](./useSQLiteAuthState.md) |
-| SQLite (Baileys) | `useSqliteAuthStateBaileys` | No | `SQLITE_PATH` / `AUTH_DB_PATH` | [useSQLiteAuthState.md](./useSQLiteAuthState.md) |
-| SQLite (Legacy) | `useSqliteAuthState` | No | `SQLITE_PATH` / `AUTH_DB_PATH` | [useSQLiteAuthState.md](./useSQLiteAuthState.md) |
-| Single File | `useSingleFileAuthState` | No | `AUTH_FILE` | [useSingleFileAuthState.md](./useSingleFileAuthState.md) |
-| Single File (Legacy) | `useSingleFileAuthStateLegacy` | No | `AUTH_FILE` | [useSingleFileAuthState.md](./useSingleFileAuthState.md) |
-| Multi File | `useMultiFileAuthState` | No | `AUTH_DIR` | [useMultiFileAuthState.md](./useMultiFileAuthState.md) |
-| NeDB | `useNedbAuthState` | No | `NEDB_PATH` | [useNedbAuthState.md](./useNedbAuthState.md) |
-| PostgreSQL | `usePostgresAuthState` | Yes (`postgres://` / `postgresql://`) | `DATABASE_URL` | [usePostgresAuthState.md](./usePostgresAuthState.md) |
-| MySQL / MariaDB | `useMySQLAuthState` | Yes (`mysql://` / `mariadb://`) | `MYSQL_URI` | [useMySQLAuthState.md](./useMySQLAuthState.md) |
-| MongoDB | `useMongoAuthState2` | Yes (`mongodb://` / `mongodb+srv://`) | `MONGODB_URI` | [useMongoAuthState.md](./useMongoAuthState.md) |
-| MongoDB (File) | `useMongoFileAuthState` | Yes (`mongodb://` / `mongodb+srv://`) | `MONGODB_URI` | [useMongoAuthState.md](./useMongoAuthState.md) |
-| MongoDB (Auto) | `useMongoAuthState` | Yes (`mongodb://` / `mongodb+srv://`) | `MONGODB_URI` | [useMongoAuthState.md](./useMongoAuthState.md) |
-| Redis | `useRedisAuthState` | Yes (`redis://` / `rediss://`) | `REDIS_URL` | [useRedisAuthState.md](./useRedisAuthState.md) |
-| Redis (node-redis) | `useRedisAuthState2` | Yes (`redis://` / `rediss://`) | `REDIS_URL` | [useRedisAuthState.md](./useRedisAuthState.md) |
-| Turso (libSQL) | `useTursoAuthState` | Yes (`libsql://` / `https://`) | `TURSO_URL` + `TURSO_AUTH_TOKEN` | [useTursoAuthState.md](./useTursoAuthState.md) |
-| NekoDB | `useNekoDBAuth` | Yes (`nekodb://user:pass@host`) | `NEKODB_URL` or `NEKODB_HOST` + credentials | [useNekoDBAuth.md](./useNekoDBAuth.md) |
-| Cloudflare D1 | `useD1AuthState` | Yes (`d1://...`) | `D1_URL` or `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` + `D1_DATABASE_ID` | [useD1AuthState.md](./useD1AuthState.md) |
-| AWS DynamoDB | `useDynamoDBAuthState` | Yes (`dynamodb://...`) | `DYNAMODB_TABLE` + `AWS_REGION` | [useDynamoDBAuthState.md](./useDynamoDBAuthState.md) |
-| AWS S3 | `useS3AuthState` | Yes (`s3://...`) | `S3_BUCKET` + `AWS_REGION` | [useS3AuthState.md](./useS3AuthState.md) |
-| AWS S3 (Single DB) | `useS3DbAuthState` | Yes (`s3://...`) | `S3_BUCKET` + `AWS_REGION` | [useS3AuthState.md](./useS3AuthState.md) |
-| Cloudflare R2 | `useR2AuthState` | Yes (`r2://...`) | `R2_BUCKET` + `R2_ACCOUNT_ID` | [useR2AuthState.md](./useR2AuthState.md) |
-| Cloudflare R2 (Single DB) | `useR2DbAuthState` | Yes (`r2://...`) | `R2_BUCKET` + `R2_ACCOUNT_ID` | [useR2AuthState.md](./useR2AuthState.md) |
-| Firebase Realtime DB | `useFirebaseAuthState` | Yes (`https://...firebasedatabase.app`) | `FIREBASE_DATABASE_URL` | [useFirebaseAuthState.md](./useFirebaseAuthState.md) |
-| Cloud Firestore | `useFirestoreAuthState` | Yes (`firestore://<projectId>`) | `FIREBASE_PROJECT_ID` | [useFirebaseAuthState.md](./useFirebaseAuthState.md) |
-| Firebase Data Connect | `useFirebaseDataConnectAuthState` | Yes (connector `https://...` URL) | `FIREBASE_DATACONNECT_ENDPOINT` + token | [useFirebaseAuthState.md](./useFirebaseAuthState.md) |
-| cache-manager (Redis) | `useCacheManagerAuthState` | Yes (`redis://` / `rediss://`) | `CACHE_MANAGER_URL` / `REDIS_URL` | [useCacheManagerAuthState.md](./useCacheManagerAuthState.md) |
+| UI Auth System            | khichdi adapter                   | Database URL required?                  | Server env fallback                                                             | Adapter doc                                                  |
+| ------------------------- | --------------------------------- | --------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| SQLite                    | `useSqliteAuthState2`             | No                                      | `SQLITE_PATH` / `AUTH_DB_PATH`                                                  | [useSQLiteAuthState.md](./useSQLiteAuthState.md)             |
+| SQLite (Baileys)          | `useSqliteAuthStateBaileys`       | No                                      | `SQLITE_PATH` / `AUTH_DB_PATH`                                                  | [useSQLiteAuthState.md](./useSQLiteAuthState.md)             |
+| SQLite (Legacy)           | `useSqliteAuthState`              | No                                      | `SQLITE_PATH` / `AUTH_DB_PATH`                                                  | [useSQLiteAuthState.md](./useSQLiteAuthState.md)             |
+| Single File               | `useSingleFileAuthState`          | No                                      | `AUTH_FILE`                                                                     | [useSingleFileAuthState.md](./useSingleFileAuthState.md)     |
+| Single File (Legacy)      | `useSingleFileAuthStateLegacy`    | No                                      | `AUTH_FILE`                                                                     | [useSingleFileAuthState.md](./useSingleFileAuthState.md)     |
+| Multi File                | `useMultiFileAuthState`           | No                                      | `AUTH_DIR`                                                                      | [useMultiFileAuthState.md](./useMultiFileAuthState.md)       |
+| NeDB                      | `useNedbAuthState`                | No                                      | `NEDB_PATH`                                                                     | [useNedbAuthState.md](./useNedbAuthState.md)                 |
+| PostgreSQL                | `usePostgresAuthState`            | Yes (`postgres://` / `postgresql://`)   | `DATABASE_URL`                                                                  | [usePostgresAuthState.md](./usePostgresAuthState.md)         |
+| MySQL / MariaDB           | `useMySQLAuthState`               | Yes (`mysql://` / `mariadb://`)         | `MYSQL_URI`                                                                     | [useMySQLAuthState.md](./useMySQLAuthState.md)               |
+| MongoDB                   | `useMongoAuthState2`              | Yes (`mongodb://` / `mongodb+srv://`)   | `MONGODB_URI`                                                                   | [useMongoAuthState.md](./useMongoAuthState.md)               |
+| MongoDB (File)            | `useMongoFileAuthState`           | Yes (`mongodb://` / `mongodb+srv://`)   | `MONGODB_URI`                                                                   | [useMongoAuthState.md](./useMongoAuthState.md)               |
+| MongoDB (Auto)            | `useMongoAuthState`               | Yes (`mongodb://` / `mongodb+srv://`)   | `MONGODB_URI`                                                                   | [useMongoAuthState.md](./useMongoAuthState.md)               |
+| Redis                     | `useRedisAuthState`               | Yes (`redis://` / `rediss://`)          | `REDIS_URL`                                                                     | [useRedisAuthState.md](./useRedisAuthState.md)               |
+| Redis (node-redis)        | `useRedisAuthState2`              | Yes (`redis://` / `rediss://`)          | `REDIS_URL`                                                                     | [useRedisAuthState.md](./useRedisAuthState.md)               |
+| Turso (libSQL)            | `useTursoAuthState`               | Yes (`libsql://` / `https://`)          | `TURSO_URL` + `TURSO_AUTH_TOKEN`                                                | [useTursoAuthState.md](./useTursoAuthState.md)               |
+| NekoDB                    | `useNekoDBAuth`                   | Yes (`nekodb://user:pass@host`)         | `NEKODB_URL` or `NEKODB_HOST` + credentials                                     | [useNekoDBAuth.md](./useNekoDBAuth.md)                       |
+| Cloudflare D1             | `useD1AuthState`                  | Yes (`d1://...`)                        | `D1_URL` or `CLOUDFLARE_ACCOUNT_ID` + `CLOUDFLARE_API_TOKEN` + `D1_DATABASE_ID` | [useD1AuthState.md](./useD1AuthState.md)                     |
+| AWS DynamoDB              | `useDynamoDBAuthState`            | Yes (`dynamodb://...`)                  | `DYNAMODB_TABLE` + `AWS_REGION`                                                 | [useDynamoDBAuthState.md](./useDynamoDBAuthState.md)         |
+| AWS S3                    | `useS3AuthState`                  | Yes (`s3://...`)                        | `S3_BUCKET` + `AWS_REGION`                                                      | [useS3AuthState.md](./useS3AuthState.md)                     |
+| AWS S3 (Single DB)        | `useS3DbAuthState`                | Yes (`s3://...`)                        | `S3_BUCKET` + `AWS_REGION`                                                      | [useS3AuthState.md](./useS3AuthState.md)                     |
+| Cloudflare R2             | `useR2AuthState`                  | Yes (`r2://...`)                        | `R2_BUCKET` + `R2_ACCOUNT_ID`                                                   | [useR2AuthState.md](./useR2AuthState.md)                     |
+| Cloudflare R2 (Single DB) | `useR2DbAuthState`                | Yes (`r2://...`)                        | `R2_BUCKET` + `R2_ACCOUNT_ID`                                                   | [useR2AuthState.md](./useR2AuthState.md)                     |
+| Firebase Realtime DB      | `useFirebaseAuthState`            | Yes (`https://...firebasedatabase.app`) | `FIREBASE_DATABASE_URL`                                                         | [useFirebaseAuthState.md](./useFirebaseAuthState.md)         |
+| Cloud Firestore           | `useFirestoreAuthState`           | Yes (`firestore://<projectId>`)         | `FIREBASE_PROJECT_ID`                                                           | [useFirebaseAuthState.md](./useFirebaseAuthState.md)         |
+| Firebase Data Connect     | `useFirebaseDataConnectAuthState` | Yes (connector `https://...` URL)       | `FIREBASE_DATACONNECT_ENDPOINT` + token                                         | [useFirebaseAuthState.md](./useFirebaseAuthState.md)         |
+| cache-manager (Redis)     | `useCacheManagerAuthState`        | Yes (`redis://` / `rediss://`)          | `CACHE_MANAGER_URL` / `REDIS_URL`                                               | [useCacheManagerAuthState.md](./useCacheManagerAuthState.md) |
 
 Full URL format table: [README — Database URL formats for the UI selector](../README.md#database-url-formats-for-the-ui-selector).
 
@@ -104,7 +104,7 @@ sock.ev.on("creds.update", saveCreds);
 
 - **UI:** select **SQLite (Baileys)**.
 - **Server env:** `SQLITE_PATH` / `AUTH_DB_PATH` (default `auth_info/auth.db`).
-- **Note:** khichdi 1.2.0's `useSqliteAuthStateBaileys` has **no `session` namespace** — one DB file = one session. Use a separate file per bot.
+- **Note:** khichdi 1.4.0's `useSqliteAuthStateBaileys` has **no `session` namespace** — one DB file = one session. Use a separate file per bot.
 
 ```js
 import makeWASocket, { useSqliteAuthStateBaileys } from "@teamolduser/khichdi";
@@ -161,9 +161,13 @@ await flush();
 - **Note:** deprecated; synchronous writes and **no `session` namespace**. Don't use in production.
 
 ```js
-import makeWASocket, { useSingleFileAuthStateLegacy } from "@teamolduser/khichdi";
+import makeWASocket, {
+  useSingleFileAuthStateLegacy,
+} from "@teamolduser/khichdi";
 
-const { state, saveState } = useSingleFileAuthStateLegacy("/data/auth-legacy.json");
+const { state, saveState } = useSingleFileAuthStateLegacy(
+  "/data/auth-legacy.json",
+);
 
 const sock = makeWASocket({ auth: state });
 sock.ev.on("creds.update", saveState);
@@ -499,7 +503,8 @@ import makeWASocket, { useFirebaseAuthState } from "@teamolduser/khichdi";
 
 const { state, saveCreds } = await useFirebaseAuthState({
   databaseURL: process.env.FIREBASE_DATABASE_URL,
-  serviceAccount: process.env.FIREBASE_SERVICE_ACCOUNT || "./serviceAccount.json",
+  serviceAccount:
+    process.env.FIREBASE_SERVICE_ACCOUNT || "./serviceAccount.json",
   session: process.env.SESSION_ID,
 });
 
@@ -517,7 +522,8 @@ import makeWASocket, { useFirestoreAuthState } from "@teamolduser/khichdi";
 
 const { state, saveCreds } = await useFirestoreAuthState({
   projectId: process.env.FIREBASE_PROJECT_ID,
-  serviceAccount: process.env.FIREBASE_SERVICE_ACCOUNT || "./serviceAccount.json",
+  serviceAccount:
+    process.env.FIREBASE_SERVICE_ACCOUNT || "./serviceAccount.json",
   databaseId: process.env.FIRESTORE_DATABASE_ID || undefined,
   session: process.env.SESSION_ID,
 });
@@ -533,7 +539,9 @@ sock.ev.on("creds.update", saveCreds);
 - Tokens expire; for a long-running bot pass a refresh function as `accessToken`.
 
 ```js
-import makeWASocket, { useFirebaseDataConnectAuthState } from "@teamolduser/khichdi";
+import makeWASocket, {
+  useFirebaseDataConnectAuthState,
+} from "@teamolduser/khichdi";
 
 const { state, saveCreds } = await useFirebaseDataConnectAuthState({
   endpoint: process.env.FIREBASE_DATACONNECT_ENDPOINT,
@@ -551,12 +559,12 @@ sock.ev.on("creds.update", saveCreds);
 
 ## 7. Common mistakes
 
-| Problem | Fix |
-| ------- | --- |
-| Bot says session not registered / asks to pair again | Bot is using a different adapter, different DB/file/bucket/prefix, or a different `session` value than the web UI |
-| `Database URL is required ...` in UI | Select a DB/cloud auth system and fill the Database URL (or switch to a local adapter) |
-| `databaseUrl must start with ...` | Use the URL format shown in the hint for that Auth System |
-| `AUTH_ADAPTER=... needs ...` on server start | Set the required env vars for the server's chosen adapter, or use `AUTH_ADAPTER=auto` |
-| Cloud adapter connects but auth fails | Check credentials, bucket/table/project name, permissions, and optional env vars (e.g. `S3_ENDPOINT`, `FIREBASE_SERVICE_ACCOUNT`) |
-| Session lost after restart | Local file/SQLite/NeDB on ephemeral disk, or Redis without persistence — use a persistent volume or hosted DB |
-| SQLite (Baileys/Legacy) mixed sessions | Those adapters have no `session` namespace in khichdi 1.2.0; use one DB file per session or pick SQLite (v2) / another adapter |
+| Problem                                              | Fix                                                                                                                               |
+| ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Bot says session not registered / asks to pair again | Bot is using a different adapter, different DB/file/bucket/prefix, or a different `session` value than the web UI                 |
+| `Database URL is required ...` in UI                 | Select a DB/cloud auth system and fill the Database URL (or switch to a local adapter)                                            |
+| `databaseUrl must start with ...`                    | Use the URL format shown in the hint for that Auth System                                                                         |
+| `AUTH_ADAPTER=... needs ...` on server start         | Set the required env vars for the server's chosen adapter, or use `AUTH_ADAPTER=auto`                                             |
+| Cloud adapter connects but auth fails                | Check credentials, bucket/table/project name, permissions, and optional env vars (e.g. `S3_ENDPOINT`, `FIREBASE_SERVICE_ACCOUNT`) |
+| Session lost after restart                           | Local file/SQLite/NeDB on ephemeral disk, or Redis without persistence — use a persistent volume or hosted DB                     |
+| SQLite (Baileys/Legacy) mixed sessions               | Those adapters have no `session` namespace in khichdi 1.4.0; use one DB file per session or pick SQLite (v2) / another adapter    |

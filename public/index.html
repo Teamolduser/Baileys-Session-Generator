@@ -55,7 +55,6 @@
 
       html {
         height: 100%;
-        overflow: hidden;
         overscroll-behavior: none;
         background-color: var(--bg);
         -webkit-font-smoothing: antialiased;
@@ -63,11 +62,10 @@
       }
 
       body {
-        height: 100vh;
-        height: 100dvh;
+        min-height: 100vh;
+        min-height: 100dvh;
         width: 100%;
-        overflow: hidden;
-        overscroll-behavior: none;
+        overscroll-behavior-y: none;
         background-color: var(--bg);
         color: var(--text);
         font-family: var(--font-sans);
@@ -111,9 +109,7 @@
         z-index: 1;
         width: 100%;
         max-width: 520px;
-        height: 100%;
-        overflow-y: auto;
-        -webkit-overflow-scrolling: touch;
+        min-height: 100%;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -3658,6 +3654,7 @@
         qrMetaContent.style.display = "none";
         qrStatusLine.className = "status-line err";
         qrPulse.style.display = "none";
+        qrRefreshBtn.style.display = "inline-flex";
         qrReloadBtn.style.display = "inline-flex";
 
         const fallbackReason =
@@ -3877,7 +3874,14 @@
                 "Scan this QR — WhatsApp → Linked Devices → Link a Device";
             }
           } catch {
-            // Keep retrying; the client watchdog shows an error if it never loads
+            // Server tak pahunch hi nahi saka (waking up, busy, ya unreachable)
+            showQrErrorState({
+              title: "Connection Lost",
+              reason:
+                "Could not connect to the QR server (server waking up, busy, or unreachable). Try again in a few seconds, tap Refresh QR, or reload the page.",
+              hint: "Tap Refresh QR or reload the page.",
+            });
+            return;
           } finally {
             qrRequestInFlight = false;
           }

@@ -316,14 +316,15 @@ Index + shared contract + migration guide → [docs/AUTH-STATES.md](docs/AUTH-ST
 
 ---
 
-## 🧩 Two server files
+## 🧩 Three server files
 
 | File                    | What                                                                  |
 | ----------------------- | --------------------------------------------------------------------- |
 | `src/server.js`         | `node:http` — no Express. Default for `yarn start` / `yarn start:env` |
+| `src/server-http.js`    | `node:http` variant — same endpoints and behaviour as `src/server.js` |
 | `src/server-express.js` | Express version: `node --env-file=.env src/server-express.js`         |
 
-Both expose the same endpoints and behaviour.
+All expose the same endpoints and behaviour.
 
 ---
 

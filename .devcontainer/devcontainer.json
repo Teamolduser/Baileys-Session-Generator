@@ -9,5 +9,5 @@
       "onAutoForward": "openBrowser"
     }
   },
-  "postCreateCommand": "npm install"
+  "postCreateCommand": "npm install -g corepack && corepack enable && corepack prepare yarn@stable --activate && yarn install"
 }

@@ -10,3 +10,8 @@ serviceAccount*.json
 .yarn/unplugged/
 .yarn/cache/
 Free-LLM/
+*.log
+*.pid
+.gemini/
+.DS_Store
+Thumbs.db

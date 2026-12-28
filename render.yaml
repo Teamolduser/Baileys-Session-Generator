@@ -10,5 +10,7 @@ services:
         sync: false
       - key: SESSION_PREFIX
         sync: false
+      - key: SESSION_MSG_BUILDER
+        sync: false
       - key: IDLE_TIMEOUT_MS
         sync: false

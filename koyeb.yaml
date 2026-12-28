@@ -19,5 +19,7 @@ services:
         value: CHANGE_ME
       - key: SESSION_PREFIX
         value: session_
+      - key: SESSION_MSG_BUILDER
+        value: v1
       - key: IDLE_TIMEOUT_MS
         value: "180000"

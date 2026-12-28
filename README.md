@@ -1,6 +1,6 @@
 <div align="center">
 
-# Baileys Session Generator
+# 📱 Baileys Session Generator
 
 **Link a WhatsApp account with a QR code or pairing code → get a Session ID in your own WhatsApp.**
 
@@ -8,13 +8,35 @@ Credentials are saved to PostgreSQL when `DATABASE_URL` is set, or to a local JS
 
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D24-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 [![Khichdi](https://img.shields.io/badge/khichdi-1.4.0-087F8C)](https://www.npmjs.com/package/@teamolduser/khichdi)
+[![Express](https://img.shields.io/badge/Express-server-000000?logo=express&logoColor=white)](https://expressjs.com)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-optional-4169E1?logo=postgresql&logoColor=white)](docs/usePostgresAuthState.md)
+[![CI](https://github.com/Teamolduser/Baileys-Session-Generator/actions/workflows/ci.yml/badge.svg)](https://github.com/Teamolduser/Baileys-Session-Generator/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-MIT-5AAA95)](#-license)
+
+**One-click deploy:**
+
+[![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/new/template?template=https://github.com/Teamolduser/Baileys-Session-Generator)
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Teamolduser/Baileys-Session-Generator)
+[![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/Teamolduser/Baileys-Session-Generator)
+[![Deploy to Koyeb](https://www.koyeb.com/static/images/deploy/button.svg)](https://app.koyeb.com/deploy?type=git&repository=github.com/Teamolduser/Baileys-Session-Generator&branch=master&builder=dockerfile)
+
+[📘 Auth Adapters](docs/AUTH-STATES.md) · [🧭 Usage Guide](docs/AUTH-SYSTEMS-GUIDE.md) · [☁️ Deploy Guide](docs/DEPLOY.md) · [🤖 Postgres Setup](docs/usePostgresAuthState.md)
 
 </div>
 
 > ⚠️ **Unofficial library** — your WhatsApp number can get **banned**. Use a spare number.
 > **Node.js >= 24** is required.
+
+---
+
+## 📖 Contents
+
+|                                   |                                             |                                                        |
+| --------------------------------- | ------------------------------------------- | ------------------------------------------------------ |
+| [✨ Features](#-features)         | [🚀 Quick start](#-quick-start)             | [⚙️ Configuration](#️-configuration)                    |
+| [🧠 How it works](#-how-it-works) | [🖥️ Web UI](#️-web-ui)                       | [🔌 API](#-api)                                        |
+| [🧩 Servers](#-servers)           | [☁️ Deploy](#️-deploy)                       | [🤖 Use in your bot](#-use-the-session-id-in-your-bot) |
+| [🛡️ Security](#️-security-notes)   | [📁 Project structure](#-project-structure) | [📄 License](#-license)                                |
 
 ---
 
@@ -36,7 +58,7 @@ Credentials are saved to PostgreSQL when `DATABASE_URL` is set, or to a local JS
 
 ```bash
 git clone https://github.com/Teamolduser/Baileys-Session-Generator
-cd Auth
+cd Baileys-Session-Generator
 yarn                        # or: npm install
 cp .env.example .env        # optional: add DATABASE_URL for Postgres
 yarn start:env              # → [api] http://localhost:8000
@@ -46,6 +68,10 @@ Open **http://localhost:8000/** in your browser.
 
 - **No `DATABASE_URL`?** Nothing else needed — sessions are saved locally in `auth_info/auth.json` (`useSingleFileAuthState`).
 - **Want Postgres?** Set `DATABASE_URL` in `.env` — `usePostgresAuthState` is selected automatically. In the UI, leave **Auth System** on `Default` to use that env config; or select an auth system (e.g. PostgreSQL) and paste its **Database URL** — when a DB auth system is selected, the Database URL is required and the request won't continue without it. Step-by-step guide → [docs/usePostgresAuthState.md](docs/usePostgresAuthState.md) (Supabase / Neon / Railway / local).
+
+---
+
+## ⚙️ Configuration
 
 ### Environment variables
 
@@ -59,7 +85,7 @@ Open **http://localhost:8000/** in your browser.
 | `SESSION_MSG_BUILDER` | `v1`                  | Session message builder: `v1` = `Button` (native Copy), `v2` = `ButtonV2` (legacy buttons) |
 | `IDLE_TIMEOUT_MS`     | `180000` (3m)         | Close the socket if the account isn't linked within this time                              |
 
-#### Choosing another adapter
+### Choosing another adapter
 
 - `AUTH_ADAPTER=auto` (default): `postgres` when `DATABASE_URL` is non-empty, otherwise `singlefile`.
 - Built-in options and the env vars they read:
@@ -260,7 +286,63 @@ If no code or QR arrives within 30 seconds, `pairingCode` / `qr` is `null` and `
 
 ---
 
-## 🤖 Using the Session ID in your bot
+## 🧩 Servers
+
+Three entrypoints, identical behaviour and endpoints — pick one:
+
+| File                    | What                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| `src/server.js`         | **Express** — default, used by `yarn start` / `yarn start:env`                       |
+| `src/server-express.js` | Express version: `node --env-file=.env src/server-express.js`                        |
+| `src/server-http.js`    | `node:http` variant — same endpoints and behaviour, no Express dependency at runtime |
+
+---
+
+## ☁️ Deploy
+
+### One-click deploy buttons
+
+Click a button, set `DATABASE_URL` when asked, done:
+
+| Platform                    | Deploy                                                                                                                                                                                                          | Config file used                            |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| **Railway**                 | [![Deploy on Railway](https://railway.app/button.svg)](https://railway.app/new/template?template=https://github.com/Teamolduser/Baileys-Session-Generator)                                                      | `railway.json`                              |
+| **Render**                  | [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/Teamolduser/Baileys-Session-Generator)                                           | `render.yaml`                               |
+| **Heroku**                  | [![Deploy to Heroku](https://www.herokucdn.com/deploy/button.svg)](https://heroku.com/deploy?template=https://github.com/Teamolduser/Baileys-Session-Generator)                                                 | `heroku.yml` + `app.json`                   |
+| **Koyeb**                   | [![Deploy to Koyeb](https://www.koyeb.com/static/images/deploy/button.svg)](https://app.koyeb.com/deploy?type=git&repository=github.com/Teamolduser/Baileys-Session-Generator&branch=master&builder=dockerfile) | `koyeb.yaml`                                |
+| **Vercel** (container mode) | [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https://github.com/Teamolduser/Baileys-Session-Generator)                                                        | `vercel.json` → [VERCEL.md](docs/VERCEL.md) |
+
+### All platforms
+
+| Platform                  | Config file                        | Guide                                                                          |
+| ------------------------- | ---------------------------------- | ------------------------------------------------------------------------------ |
+| Railway                   | `railway.json`                     | [DEPLOY.md](docs/DEPLOY.md#railway)                                            |
+| Render                    | `render.yaml`                      | [DEPLOY.md](docs/DEPLOY.md#render)                                             |
+| Koyeb                     | `koyeb.yaml`                       | [DEPLOY.md](docs/DEPLOY.md#koyeb)                                              |
+| Heroku                    | `heroku.yml` + `app.json`          | [DEPLOY.md](docs/DEPLOY.md#heroku)                                             |
+| Fly.io                    | `fly.toml`                         | [DEPLOY.md](docs/DEPLOY.md#flyio)                                              |
+| Vercel (container)        | `vercel.json`                      | [VERCEL.md](docs/VERCEL.md)                                                    |
+| Hugging Face Spaces       | README frontmatter (`sdk: docker`) | [HUGGINGFACE.md](docs/HUGGINGFACE.md)                                          |
+| Termux (Android)          | `termux-setup.sh`                  | [TERMUX.md](docs/TERMUX.md)                                                    |
+| Dokku / Scalingo / Glitch | `Procfile`                         | [DEPLOY.md](docs/DEPLOY.md#dokku--scalingo--coolify--northflank-procfile-wale) |
+| Coolify / Northflank      | `Dockerfile`                       | [DEPLOY.md](docs/DEPLOY.md#dokku--scalingo--coolify--northflank-procfile-wale) |
+| Docker / VPS              | `Dockerfile`                       | below                                                                          |
+
+### Docker
+
+```bash
+docker build -t wa-auth .
+docker run -p 8000:8000 --env-file .env -v wa-auth:/app/auth_info wa-auth
+```
+
+`.env` is not copied into the image (it's in `.dockerignore`) — pass env vars at runtime.
+If you don't use `DATABASE_URL`, the volume keeps `auth_info/auth.json` across container restarts.
+
+> ⚠️ **Avoid serverless platforms** (Vercel functions, Lambda, Cloudflare Workers). The function freezes after the response, breaking the 515 reconnect, Session ID delivery, and idle timer. Use an always-on host. (Vercel works only in **container mode**, which this repo ships.)
+
+---
+
+## 🤖 Use the Session ID in your bot
 
 Use the **same auth adapter / storage** (and the same database or file) and put the Session ID in `session`:
 
@@ -297,9 +379,7 @@ sock.ev.on("connection.update", async ({ connection, lastDisconnect }) => {
 
 > If the server uses another `AUTH_ADAPTER` (SQLite, Mongo, Redis, …), use the same adapter and options in your bot too — see the matching doc below. For a copy-paste bot example for **every Auth System** (local, database and cloud) with the exact server env vars, see the [Auth Systems Usage Guide](docs/AUTH-SYSTEMS-GUIDE.md).
 
-### Other databases
-
-Every auth-state adapter has its own setup guide (account creation, DB setup, where to get the URL/credentials):
+### Per-adapter setup guides
 
 | Provider                                   | Docs                                                        | Provider      | Docs                                                            |
 | ------------------------------------------ | ----------------------------------------------------------- | ------------- | --------------------------------------------------------------- |
@@ -316,39 +396,7 @@ Index + shared contract + migration guide → [docs/AUTH-STATES.md](docs/AUTH-ST
 
 ---
 
-## 🧩 Two server files
-
-| File                    | What                                                                                 |
-| ----------------------- | ------------------------------------------------------------------------------------ |
-| `src/server.js`         | **Express** — default, used by `yarn start` / `yarn start:env`                       |
-| `src/server-express.js` | Express version: `node --env-file=.env src/server-express.js`                        |
-| `src/server-http.js`    | `node:http` variant — same endpoints and behaviour, no Express dependency at runtime |
-
-All expose the same endpoints and behaviour.
-
----
-
-## ☁️ Deploy
-
-### Docker
-
-```bash
-docker build -t wa-auth .
-docker run -p 8000:8000 --env-file .env -v wa-auth:/app/auth_info wa-auth
-```
-
-`.env` is not copied into the image (it's in `.dockerignore`) — pass env vars at runtime.
-If you don't use `DATABASE_URL`, the volume keeps `auth_info/auth.json` across container restarts.
-
-### Koyeb / HidenCloud / VPS
-
-Connect the repo (or Docker image), set `DATABASE_URL` in the environment (or mount a persistent volume for `auth_info/`), expose port `8000`.
-
-> ❌ **Don't deploy on Vercel / serverless.** The function freezes after the response, breaking the 515 reconnect, Session ID delivery, and idle timer. Use an always-on host.
-
----
-
-## 🛡️ Before going public
+## 🛡️ Security notes
 
 This server has **no auth and no rate limiting**, and CORS is `*`. On a public URL anyone can hammer `/pair` / `/qr` and fill your DB with sessions/sockets. Before exposing it:
 
@@ -359,7 +407,7 @@ This server has **no auth and no rate limiting**, and CORS is `*`. On a public U
 
   ```sql
   DELETE FROM baileys_auth WHERE session NOT IN (
-    SELECT session FROM baileys_auth WHERE type = 'creds' AND value LIKE '%"registered":true%'
+    SELECT session FROM baileys_auth WHERE type = 'creds' AND value LIKE '%\"registered\":true%'
   );
   ```
 
@@ -379,16 +427,21 @@ src/
   server-express.js         ← Express version (same endpoints and behaviour)
   server-http.js            ← node:http variant (same endpoints, no Express)
   auth-state.js             ← adapter selector: Postgres when DATABASE_URL is set, else single-file JSON
-public/index.html         ← web UI (Pair Code + QR Scanner + custom session ID)
-auth_info/                ← local single-file sessions (gitignored)
+public/index.html           ← web UI (Pair Code + QR Scanner + custom session ID)
+auth_info/                  ← local single-file sessions (gitignored)
 docs/
-  AUTH-STATES.md          ← index of all auth-state adapters
-  AUTH-SYSTEMS-GUIDE.md   ← how to use every Auth System in the UI + bot
-  use*AuthState*.md       ← per-provider setup docs (account + DB + URL/credentials)
-.env.example              ← env template
-Dockerfile                ← Node + Yarn
-.github/workflows/        ← CI, Docker, Pages
-u.sh                      ← git commit/push helper
+  AUTH-STATES.md            ← index of all auth-state adapters
+  AUTH-SYSTEMS-GUIDE.md     ← how to use every Auth System in the UI + bot
+  DEPLOY.md                 ← platform-by-platform deploy steps
+  VERCEL.md                 ← Vercel container-mode deploy
+  HUGGINGFACE.md            ← Hugging Face Spaces (Docker) deploy
+  TERMUX.md                 ← Android/Termux setup
+  use*AuthState*.md         ← per-provider setup docs (account + DB + URL/credentials)
+Dockerfile                  ← Node 24 + Yarn 4 (+ HEALTHCHECK)
+railway.json / render.yaml / koyeb.yaml / heroku.yml / app.json / fly.toml / vercel.json / Procfile
+termux-setup.sh             ← Android one-shot setup
+u.sh                        ← git commit/push helper
+.github/workflows/          ← CI, Docker, Pages
 ```
 
 ## 📄 License

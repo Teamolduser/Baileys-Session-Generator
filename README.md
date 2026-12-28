@@ -344,6 +344,11 @@ If you don't use `DATABASE_URL`, the volume keeps `auth_info/auth.json` across c
 
 Connect the repo (or Docker image), set `DATABASE_URL` in the environment (or mount a persistent volume for `auth_info/`), expose port `8000`.
 
+### Every platform
+
+Ready-made config files: **Railway** (`railway.json`), **Render** (`render.yaml`), **Koyeb** (`koyeb.yaml`), **Heroku** (`heroku.yml` + `app.json`), **Fly.io** (`fly.toml`), **Vercel** (`vercel.json`), **Dokku / Scalingo** (`Procfile`), **Termux** (`termux-setup.sh`).
+Full step-by-step guide for every platform (incl. Hugging Face Spaces, Coolify, Northflank) → [docs/DEPLOY.md](docs/DEPLOY.md)
+
 > ❌ **Don't deploy on Vercel / serverless.** The function freezes after the response, breaking the 515 reconnect, Session ID delivery, and idle timer. Use an always-on host.
 
 ---

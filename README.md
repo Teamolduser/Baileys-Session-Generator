@@ -290,8 +290,8 @@ Index + shared contract + migration guide → [docs/AUTH-STATES.md](docs/AUTH-ST
 
 | File                | What |
 | ------------------- | ---- |
-| `server.js`         | `node:http` — no Express. Default for `yarn start` / `yarn start:env` |
-| `server-express.js` | Express version: `node --env-file=.env server-express.js` |
+| `src/server.js`         | `node:http` — no Express. Default for `yarn start` / `yarn start:env` |
+| `src/server-express.js` | Express version: `node --env-file=.env src/server-express.js` |
 
 Both expose the same endpoints and behaviour.
 
@@ -343,9 +343,11 @@ This server has **no auth and no rate limiting**, and CORS is `*`. On a public U
 ## 📁 Project structure
 
 ```
-server.js                 ← node:http server (default)
-server-express.js         ← Express version
-auth-state.js             ← adapter selector: Postgres when DATABASE_URL is set, else single-file JSON
+src/
+  server.js                 ← node:http server (default)
+  server-express.js         ← Express version
+  server-http.js            ← node:http variant (same as server.js)
+  auth-state.js             ← adapter selector: Postgres when DATABASE_URL is set, else single-file JSON
 public/index.html         ← web UI (Pair Code + QR Scanner + custom session ID)
 auth_info/                ← local single-file sessions (gitignored)
 docs/

@@ -3,13 +3,13 @@
   "version": "1.0.0",
   "description": "Baileys Session Generator — WhatsApp QR/pair linking server that returns a Session ID, built on @teamolduser/khichdi",
   "type": "module",
-  "main": "server.js",
+  "main": "src/server.js",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "start": "node server.js",
-    "start:env": "node --env-file=.env server.js"
+    "start": "node src/server.js",
+    "start:env": "node --env-file=.env src/server.js"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1194.0",

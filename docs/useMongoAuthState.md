@@ -116,13 +116,13 @@ TLS: `mongodb+srv://` enables TLS automatically. For a plain `mongodb://` remote
 6. Replace `<username>` and `<password>` with the real values. Optionally insert a database name after the host:
 
    ```
-   mongodb+srv://botuser:MyPass@cluster0.xxxxx.mongodb.net/whatsapp?retryWrites=true&w=majority
+   mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/whatsapp?retryWrites=true&w=majority
    ```
 
 7. Put it in `.env`:
 
    ```env
-   MONGODB_URI=mongodb+srv://botuser:MyPass@cluster0.xxxxx.mongodb.net/whatsapp?retryWrites=true&w=majority
+   MONGODB_URI=mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/whatsapp?retryWrites=true&w=majority
    MONGODB_DB=whatsapp
    ```
 

@@ -1,0 +1,37 @@
+{
+  "name": "Baileys Session Generator",
+  "description": "WhatsApp QR/pair linking server that returns a Session ID, built on @teamolduser/khichdi",
+  "repository": "https://github.com/Teamolduser/Baileys-Session-Generator",
+  "keywords": ["whatsapp", "baileys", "session", "qr", "pairing-code", "bot"],
+  "stack": "container",
+  "env": {
+    "DATABASE_URL": {
+      "description": "PostgreSQL connection string (Supabase / Neon / Railway) — required, sessions are stored there",
+      "required": true
+    },
+    "SESSION_PREFIX": {
+      "description": "Generated Session ID prefix",
+      "required": false,
+      "value": "session_"
+    },
+    "SESSION_MSG_BUILDER": {
+      "description": "Session message builder: v1 = Button (native Copy), v2 = ButtonV2 (legacy buttons)",
+      "required": false,
+      "value": "v1"
+    },
+    "IDLE_TIMEOUT_MS": {
+      "description": "Close the socket if the account isn't linked within this time (ms)",
+      "required": false,
+      "value": "180000"
+    }
+  },
+  "formation": {
+    "web": {
+      "quantity": 1
+    }
+  },
+  "healthcheck": {
+    "type": "web",
+    "path": "/health"
+  }
+}

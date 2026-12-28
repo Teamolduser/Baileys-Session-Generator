@@ -3,5 +3,14 @@ auth_info
 sessions
 .env
 .github
+.devcontainer
+docs
 *.md
+*.log
+*.pid
 .git
+.gitignore
+.pnp.cjs
+.pnp.loader.mjs
+.yarn
+u.sh

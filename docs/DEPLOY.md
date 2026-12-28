@@ -50,16 +50,49 @@ heroku config:set DATABASE_URL="postgres://..."
 git push heroku master
 ```
 
-Heroku `heroku.yml` se Docker image build karta hai, `$PORT` env khud set karta hai (server use kar leta hai).
+Heroku `heroku.yml` se Docker image build karta hai, `$PORT` env khud set karta hai (server use kar leta hai). `app.json` se ek-click Deploy Button bhi ban sakta hai.
+
+## Fly.io
+
+1. [fly.io](https://fly.io) → `fly launch` (repo folder me — `fly.toml` khud pick hoga)
+2. `fly secrets set DATABASE_URL="postgres://..."`
+3. `fly deploy` — health check `/health` pe
+
+Config: `fly.toml` (`auto_stop_machines = false` — socket keep-alive ke liye machine band nahi hogi).
+
+## Hugging Face Spaces (Docker)
+
+Space banake is repo ka code push karo — `README.md` ke top pe HF frontmatter (`sdk: docker`, `app_port: 8000`) chahiye. Free tier pe Space 48h inactivity me sleep hota hai aur persistent storage paid hai — **`DATABASE_URL` zaroor set karo**.
+
+Full steps + limits → [HUGGINGFACE.md](HUGGINGFACE.md)
+
+## Termux (Android)
+
+Phone pe hi server — one-shot script:
+
+```bash
+pkg install -y curl bash && curl -fsSL https://raw.githubusercontent.com/Teamolduser/Baileys-Session-Generator/master/termux-setup.sh -o termux-setup.sh && bash termux-setup.sh
+```
+
+Full guide + tips → [TERMUX.md](TERMUX.md)
+
+## Dokku / Scalingo / Coolify / Northflank (Procfile wale)
+
+- `Procfile` (`web: yarn start`) — Dokku, Scalingo, Glitch jaise Procfile-based platforms seedha chalenge
+- Coolify / Northflank: repo connect karo, **Dockerfile** builder select karo, port `8000`, health `/health`, `DATABASE_URL` env set karo — bas
 
 ---
 
 ## Kya kaam karega, kya nahi
 
-| Platform | Docker              | Long-running socket | Status                                 |
-| -------- | ------------------- | ------------------- | -------------------------------------- |
-| Railway  | ✅                  | ✅                  | `railway.json`                         |
-| Render   | ✅                  | ✅ (free me sleep)  | `render.yaml`                          |
-| Koyeb    | ✅                  | ✅                  | `koyeb.yaml`                           |
-| Heroku   | ✅                  | ✅                  | `heroku.yml`                           |
-| Vercel   | ✅ (container mode) | ✅                  | `vercel.json` → [VERCEL.md](VERCEL.md) |
+| Platform                                | Docker              | Long-running socket          | Status                                         |
+| --------------------------------------- | ------------------- | ---------------------------- | ---------------------------------------------- |
+| Railway                                 | ✅                  | ✅                           | `railway.json`                                 |
+| Render                                  | ✅                  | ✅ (free me sleep)           | `render.yaml`                                  |
+| Koyeb                                   | ✅                  | ✅                           | `koyeb.yaml`                                   |
+| Heroku                                  | ✅                  | ✅                           | `heroku.yml` + `app.json`                      |
+| Fly.io                                  | ✅                  | ✅ (auto-stop off)           | `fly.toml`                                     |
+| Dokku / Scalingo / Coolify / Northflank | ✅                  | ✅                           | `Procfile` / Dockerfile                        |
+| Hugging Face Spaces                     | ✅                  | ⚠️ (48h sleep, storage paid) | frontmatter → [HUGGINGFACE.md](HUGGINGFACE.md) |
+| Termux (Android)                        | —                   | ✅ (wake-lock)               | `termux-setup.sh` → [TERMUX.md](TERMUX.md)     |
+| Vercel                                  | ✅ (container mode) | ✅                           | `vercel.json` → [VERCEL.md](VERCEL.md)         |

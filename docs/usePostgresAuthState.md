@@ -84,7 +84,7 @@ If the password contains `@ : / # ?`, URL-encode it (`@` → `%40`).
 7. Your URL looks like:
 
    ```env
-   DATABASE_URL=postgresql://postgres.abcdefgh:MyPassword@aws-0-ap-south-1.pooler.supabase.com:5432/postgres
+   DATABASE_URL=postgresql://postgres.<project-ref>:[YOUR-PASSWORD]@aws-0-<region>.pooler.supabase.com:5432/postgres
    ```
 
 8. Forgot the password? **Project Settings → Database → Reset database password**.

@@ -26,7 +26,7 @@ Credentials are saved to PostgreSQL when `DATABASE_URL` is set, or to a local JS
 - **Auth System selector in UI** — pick any khichdi adapter (local files/SQLite/NeDB, PostgreSQL / MySQL / MongoDB / Redis / Turso / NekoDB variants, or Cloudflare D1 / AWS DynamoDB / S3 / R2 / Firebase / Firestore / Data Connect / cache-manager). `Default (from server)` uses the server's auth system (no Database URL needed); every database/cloud auth system requires a Database URL in the UI field (with that adapter's URL format) and won't continue without it; filling a Database URL requires selecting an Auth System.
 - **Bring your own adapter** — `AUTH_ADAPTER` can select any built-in adapter name (see the table below), or `custom` with your own module.
 - **Session ID delivery** — an interactive message with a **📋 Copy Session ID** button arrives in your WhatsApp **Saved Messages** once linked. Pick the builder per request (`msgBuilder=v1|v2`) or set `SESSION_MSG_BUILDER`; file-based auth adapters also receive their auth file as a document.
-- **Two server implementations** — Express (default) and `node:http`, same endpoints.
+- **Three server entrypoints** — `src/server.js` (Express, default), `src/server-express.js` (Express version) and `src/server-http.js` (`node:http` variant) — same endpoints.
 - **All 26 khichdi auth-state adapters documented** — Postgres, MySQL, SQLite, Mongo, Redis, Turso, D1, S3, R2, Firebase, DynamoDB + more → [docs/AUTH-STATES.md](docs/AUTH-STATES.md).
 - **Step-by-step usage guide** — how to pick an Auth System in the web UI and read the same session from your bot, for every adapter → [docs/AUTH-SYSTEMS-GUIDE.md](docs/AUTH-SYSTEMS-GUIDE.md).
 
@@ -318,12 +318,13 @@ Index + shared contract + migration guide → [docs/AUTH-STATES.md](docs/AUTH-ST
 
 ## 🧩 Two server files
 
-| File                 | What                                                                                 |
-| -------------------- | ------------------------------------------------------------------------------------ |
-| `src/server.js`      | **Express** — default, used by `yarn start` / `yarn start:env`                       |
-| `src/server-http.js` | `node:http` variant — same endpoints and behaviour, no Express dependency at runtime |
+| File                    | What                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| `src/server.js`         | **Express** — default, used by `yarn start` / `yarn start:env`                       |
+| `src/server-express.js` | Express version: `node --env-file=.env src/server-express.js`                        |
+| `src/server-http.js`    | `node:http` variant — same endpoints and behaviour, no Express dependency at runtime |
 
-Both expose the same endpoints and behaviour.
+All expose the same endpoints and behaviour.
 
 ---
 
@@ -375,6 +376,7 @@ This server has **no auth and no rate limiting**, and CORS is `*`. On a public U
 ```
 src/
   server.js                 ← Express server (default)
+  server-express.js         ← Express version (same endpoints and behaviour)
   server-http.js            ← node:http variant (same endpoints, no Express)
   auth-state.js             ← adapter selector: Postgres when DATABASE_URL is set, else single-file JSON
 public/index.html         ← web UI (Pair Code + QR Scanner + custom session ID)

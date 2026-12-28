@@ -1,13 +1,33 @@
 name: Try Online (tunnel)
 
+# ⚠️ DISABLED BY DEFAULT — exposing a WhatsApp linking server publicly is risky.
+# A run does nothing unless you type YES in the "confirm" input.
 on:
   workflow_dispatch:
+    inputs:
+      confirm:
+        description: 'Type "YES" to enable this run (public tunnel + session cache)'
+        required: true
+        default: "NO"
+      minutes:
+        description: "Keep the tunnel alive for this many minutes (max 300)"
+        required: false
+        default: "60"
 
 jobs:
   serve:
     runs-on: ubuntu-latest
     timeout-minutes: 360
     steps:
+      - name: Guard — disabled unless explicitly confirmed
+        env:
+          CONFIRM: ${{ github.event.inputs.confirm }}
+        run: |
+          if [ "$CONFIRM" != "YES" ]; then
+            echo "::notice::Try Online is disabled. Re-run the workflow and type YES in the 'confirm' input to enable it for this run only."
+            exit 0
+          fi
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
@@ -49,7 +69,11 @@ jobs:
           echo "  PUBLIC URL: $PUBLIC_URL"
           echo "  (This URL is only valid for this run — it dies when the run ends)"
           echo "=========================================================="
-          keep_alive_end=$(( $(date +%s) + 19000 ))
+          MINUTES=$(printf '%s' "${{ github.event.inputs.minutes }}" | tr -cd '0-9')
+          [ -n "$MINUTES" ] || MINUTES=60
+          [ "$MINUTES" -le 300 ] || MINUTES=300
+          echo "Tunnel will stay up for $MINUTES minutes."
+          keep_alive_end=$(( $(date +%s) + MINUTES * 60 ))
           while [ "$(date +%s)" -lt "$keep_alive_end" ]; do
             sleep 60
           done

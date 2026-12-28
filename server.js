@@ -373,7 +373,7 @@ const server = createServer(async (req, res) => {
         customSession,
         auth,
         authOptions,
-        qrMsgBuilder,
+        msgBuilder,
       );
       return send(res, 200, {
         pairingCode: result.pairingCode,

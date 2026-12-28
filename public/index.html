@@ -114,8 +114,8 @@
         flex-direction: column;
         align-items: center;
         justify-content: space-between;
-        padding: max(16px, env(safe-area-inset-top)) clamp(16px, 5vw, 28px)
-          max(14px, env(safe-area-inset-bottom));
+        padding: max(10px, env(safe-area-inset-top)) clamp(12px, 4vw, 20px)
+          max(10px, env(safe-area-inset-bottom));
       }
 
       .center-stage {
@@ -126,7 +126,8 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding: 10px 0 8px;
+        padding: 4px 0 4px;
+        gap: clamp(10px, 2.6dvh, 15px);
       }
 
       .brand-header {
@@ -135,16 +136,16 @@
         align-items: center;
         text-align: center;
         width: 100%;
-        margin-bottom: clamp(16px, 2.8dvh, 24px);
+        margin-bottom: clamp(10px, 1.8dvh, 14px);
       }
 
       h1#brand-name {
-        font-size: clamp(1.5rem, 4.4vw, 2.15rem);
+        font-size: clamp(1.3rem, 3.9vw, 1.72rem);
         font-weight: 700;
         letter-spacing: -0.03em;
         line-height: 1.12;
         color: var(--text);
-        margin-bottom: 7px;
+        margin-bottom: 5px;
       }
 
       .brand-desc {
@@ -208,9 +209,9 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: clamp(14px, 4vw, 22px);
-        margin-bottom: clamp(14px, 2.2dvh, 20px);
-        min-height: 24px;
+        gap: clamp(12px, 3.4vw, 18px);
+        margin-bottom: clamp(8px, 1.4dvh, 12px);
+        min-height: 22px;
         flex-wrap: nowrap;
         white-space: nowrap;
       }
@@ -253,7 +254,7 @@
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: var(--radius-pill);
-        margin-bottom: clamp(16px, 2.6dvh, 22px);
+        margin-bottom: clamp(10px, 1.8dvh, 14px);
         width: min(290px, 100%);
       }
 
@@ -704,7 +705,7 @@
       /* Buttons */
       .btn-primary {
         width: 100%;
-        height: 46px;
+        height: 42px;
         border: none;
         border-radius: var(--radius-md);
         background: linear-gradient(
@@ -1231,7 +1232,7 @@
       /* Footer — Clean Text Only (No Dividing Line, No Repository Link) */
       .app-footer {
         width: 100%;
-        padding-top: 12px;
+        padding-top: 8px;
         display: flex;
         align-items: center;
         justify-content: center;

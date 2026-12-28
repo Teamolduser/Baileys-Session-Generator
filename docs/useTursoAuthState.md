@@ -1,13 +1,13 @@
 # `useTursoAuthState` — Turso / libSQL Auth State
 
-> **Adapter in 1.2.0:** `useTursoAuthState`
+> **Adapter in 1.4.0:** `useTursoAuthState`
 > **Driver:** `@libsql/client` (optionalDependency — install it if missing: `yarn add @libsql/client`)
 > **Table:** `baileys_auth` (created automatically)
 > **Works with:** remote Turso cloud **or** a local SQLite file
 
 Turso is hosted libSQL (SQLite-compatible). Good for serverless/edge and for free hosted bots without a Postgres instance.
 
-> **Beta note:** `1.3.0-beta.x` adds `useTursoWebAuthState` (remote only, `@tursodatabase/serverless`) and `useTursoDatabaseAuthState` (local file only, `@tursodatabase/database`). Those names do not exist in `1.2.0`.
+> **Stable 1.4.0:** also includes `useTursoWebAuthState` (remote only, `@tursodatabase/serverless`) and `useTursoDatabaseAuthState` (local file only, `@tursodatabase/database`).
 
 ---
 
@@ -36,8 +36,8 @@ Positional forms: `(url)`, `(url, token, session)`, `(path)`.
 
 ## Options
 
-| Option      | Default        | Meaning                                                            |
-| ----------- | -------------- | ------------------------------------------------------------------ |
+| Option      | Default        | Meaning                                                             |
+| ----------- | -------------- | ------------------------------------------------------------------- |
 | `url`       | —              | `libsql://…turso.io`, or `file:…` / `http(s)://…`; wins over `path` |
 | `path`      | —              | Local file path; converted to `file:<path>`                         |
 | `authToken` | —              | Turso database token (needed for remote)                            |
@@ -123,9 +123,9 @@ const { state, saveCreds } = await useTursoAuthState({
 
 ## Common errors
 
-| Error                                              | Fix                                                              |
-| -------------------------------------------------- | ---------------------------------------------------------------- |
-| `needs a path … or a url`                          | Pass `{ url, authToken }` or `{ path }`                          |
-| `Cannot find module '@libsql/client'`              | Install the optional dependency: `yarn add @libsql/client`       |
-| `401` / `Unauthorized` from Turso                  | Wrong/expired `TURSO_AUTH_TOKEN`; create a new token             |
-| `table name must be a plain identifier`            | Don't use `-`, spaces or a schema in `table`                     |
+| Error                                   | Fix                                                        |
+| --------------------------------------- | ---------------------------------------------------------- |
+| `needs a path … or a url`               | Pass `{ url, authToken }` or `{ path }`                    |
+| `Cannot find module '@libsql/client'`   | Install the optional dependency: `yarn add @libsql/client` |
+| `401` / `Unauthorized` from Turso       | Wrong/expired `TURSO_AUTH_TOKEN`; create a new token       |
+| `table name must be a plain identifier` | Don't use `-`, spaces or a schema in `table`               |

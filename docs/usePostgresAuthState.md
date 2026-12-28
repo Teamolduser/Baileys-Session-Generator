@@ -27,7 +27,11 @@ Positional forms also work:
 
 ```js
 await usePostgresAuthState("postgresql://user:pass@host:5432/db");
-await usePostgresAuthState("postgresql://user:pass@host:5432/db", "baileys_auth", "bot-1");
+await usePostgresAuthState(
+  "postgresql://user:pass@host:5432/db",
+  "baileys_auth",
+  "bot-1",
+);
 ```
 
 ## Options
@@ -124,7 +128,7 @@ DATABASE_URL=postgresql://bot:strong-password@localhost:5432/mydb
 
 ### Using TLS / custom SSL
 
-This 1.2.0 adapter passes `config` straight to `new pg.Pool(config)`. For a remote DB that needs relaxed TLS, pass a full config or your own pool:
+This adapter passes `config` straight to `new pg.Pool(config)`. For a remote DB that needs relaxed TLS, pass a full config or your own pool:
 
 ```js
 const pool = new pg.Pool({
@@ -142,7 +146,10 @@ When you pass your own `pool`, the adapter never closes it.
 
 ```js
 // src/server.js
-const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 5 });
+const pool = new pg.Pool({
+  connectionString: process.env.DATABASE_URL,
+  max: 5,
+});
 
 const { state, saveCreds } = await usePostgresAuthState({
   pool,
@@ -171,13 +178,13 @@ DELETE FROM baileys_auth WHERE session = 'session_Xk3…';
 
 ## Common errors
 
-| Error                                                | Fix                                                                     |
-| ---------------------------------------------------- | ----------------------------------------------------------------------- |
-| `needs a pool, a connectionString, or a config`      | `DATABASE_URL` missing/empty                                            |
-| `table name must be a plain identifier`              | Don't use `-`, spaces or `schema.table` in `table`                      |
-| `self-signed certificate` / SSL error                | Set `ssl: { rejectUnauthorized: false }` in your pool/config            |
-| `no pg_hba.conf entry … no encryption`               | Server requires SSL — add SSL in your pool/config                       |
-| `too many connections`                               | Use one shared pool (`max: 5`) instead of creating a pool per call      |
-| `ENOTFOUND` / IPv6 errors on Supabase                | Use the Session pooler URL, not the direct `db.*.supabase.co` host      |
+| Error                                           | Fix                                                                |
+| ----------------------------------------------- | ------------------------------------------------------------------ |
+| `needs a pool, a connectionString, or a config` | `DATABASE_URL` missing/empty                                       |
+| `table name must be a plain identifier`         | Don't use `-`, spaces or `schema.table` in `table`                 |
+| `self-signed certificate` / SSL error           | Set `ssl: { rejectUnauthorized: false }` in your pool/config       |
+| `no pg_hba.conf entry … no encryption`          | Server requires SSL — add SSL in your pool/config                  |
+| `too many connections`                          | Use one shared pool (`max: 5`) instead of creating a pool per call |
+| `ENOTFOUND` / IPv6 errors on Supabase           | Use the Session pooler URL, not the direct `db.*.supabase.co` host |
 
-> **Beta note:** `1.3.0-beta.x` adds `usePostgresAuthState2` (postgres.js driver, transaction-pooler detection) and `usePostgresAuthState3` (pg driver, `config` wins over URL + built-in `ssl: 'auto'`). `1.2.0` only ships `usePostgresAuthState`.
+> **Stable 1.4.0:** also includes `usePostgresAuthState2` (postgres.js driver, transaction-pooler detection) and `usePostgresAuthState3` (pg driver, `config` wins over URL + built-in `ssl: 'auto'`). The base `usePostgresAuthState` remains the default.

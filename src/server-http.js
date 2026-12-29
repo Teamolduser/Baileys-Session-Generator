@@ -286,6 +286,9 @@ async function linkWhatsApp(
               );
               console.log("[wa] auth file sent ✓");
             } else {
+              console.log(
+                `[wa] step 4/5: sending interactive message (builder=${msgBuilder})...`,
+              );
               try {
                 if (msgBuilder === "v2") {
                   const mb2 = new ButtonV2(sock)

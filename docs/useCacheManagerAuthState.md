@@ -32,10 +32,10 @@ await useCacheManagerAuthState(myStore, "bot-1");
 
 ## Options
 
-| Option                    | Default  | Meaning                                             |
-| ------------------------- | -------- | --------------------------------------------------- |
-| `store`                   | —        | cache-manager v5 store with `get/set/del/keys`      |
-| `session` / `sessionKey`  | — **(required)** | Session ID used as key namespace            |
+| Option                   | Default          | Meaning                                        |
+| ------------------------ | ---------------- | ---------------------------------------------- |
+| `store`                  | —                | cache-manager v5 store with `get/set/del/keys` |
+| `session` / `sessionKey` | — **(required)** | Session ID used as key namespace               |
 
 Returns `{ state, saveCreds, clearState }` (note: `clearState()` — not `clearAuth()` — and there is no `close()`; you own the store).
 
@@ -80,10 +80,18 @@ works (file store, Mongo store, etc.). Check the store package docs for its conn
 
 ```js
 const store = {
-  async get(k) {/* ... */},
-  async set(k, v) {/* ... */},
-  async del(k) {/* ... */},
-  async keys(pattern) {/* ... */},
+  async get(k) {
+    /* ... */
+  },
+  async set(k, v) {
+    /* ... */
+  },
+  async del(k) {
+    /* ... */
+  },
+  async keys(pattern) {
+    /* ... */
+  },
 };
 ```
 
@@ -100,9 +108,9 @@ const { state, saveCreds } = await useCacheManagerAuthState({
 
 ## Common errors
 
-| Error                                  | Fix                                                                 |
-| -------------------------------------- | ------------------------------------------------------------------- |
-| missing session error                  | Pass `session` / `sessionKey` — it is required by this adapter       |
-| `store.get is not a function`          | Pass the actual cache-manager store object, not the cache wrapper   |
-| Session lost after restart             | Store is memory-only or TTL/eviction wiped keys — use persistent store |
-| Alias import error                     | `makeCacheManagerAuthState` is the same function alias              |
+| Error                         | Fix                                                                    |
+| ----------------------------- | ---------------------------------------------------------------------- |
+| missing session error         | Pass `session` / `sessionKey` — it is required by this adapter         |
+| `store.get is not a function` | Pass the actual cache-manager store object, not the cache wrapper      |
+| Session lost after restart    | Store is memory-only or TTL/eviction wiped keys — use persistent store |
+| Alias import error            | `makeCacheManagerAuthState` is the same function alias                 |

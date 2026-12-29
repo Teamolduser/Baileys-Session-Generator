@@ -13,7 +13,8 @@ Stores the full auth state in a single folder: `creds.json` + one JSON file per 
 ```js
 import makeWASocket, { useMultiFileAuthState } from "@teamolduser/khichdi";
 
-const { state, saveCreds, clearAuth } = await useMultiFileAuthState("auth_info");
+const { state, saveCreds, clearAuth } =
+  await useMultiFileAuthState("auth_info");
 // or: await useMultiFileAuthState({ foldername: "auth_info", session: "bot-2" })
 //       → auth_info/bot-2/
 
@@ -32,10 +33,10 @@ useMultiFileAuthState({ folder: "auth_info" }); // `folder` is also accepted
 
 ## Options
 
-| Option       | Default | Meaning                                                                 |
-| ------------ | ------- | ----------------------------------------------------------------------- |
-| folder path  | —       | Positional string, or `{ foldername }` / `{ folder }`                   |
-| `session`    | none    | Namespace inside the folder: files live in `<folder>/<session>/`        |
+| Option      | Default | Meaning                                                          |
+| ----------- | ------- | ---------------------------------------------------------------- |
+| folder path | —       | Positional string, or `{ foldername }` / `{ folder }`            |
+| `session`   | none    | Namespace inside the folder: files live in `<folder>/<session>/` |
 
 Returns `{ state, saveCreds, clearAuth }` — `clearAuth()` removes the session's stored files.
 

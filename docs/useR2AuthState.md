@@ -10,9 +10,9 @@ Cloudflare R2 is S3-compatible object storage with a free tier. The endpoint is 
 
 ## Which one should I use?
 
-| Adapter            | Layout                                          | Notes |
-| ------------------ | ----------------------------------------------- | ----- |
-| `useR2AuthState`   | **one object per record**                       | Simple |
+| Adapter            | Layout                                               | Notes                                    |
+| ------------------ | ---------------------------------------------------- | ---------------------------------------- |
+| `useR2AuthState`   | **one object per record**                            | Simple                                   |
 | `useR2DbAuthState` | **one database object** `<prefix>/<session>.db.json` | Batched upload; `flushIntervalMs` option |
 
 Both return `{ state, saveCreds, clearAuth, close }`.
@@ -54,19 +54,19 @@ const b = await useR2DbAuthState({
 
 ## Options
 
-| Option           | Default           | Meaning                                                              |
-| ---------------- | ----------------- | -------------------------------------------------------------------- |
-| `bucket`         | — **(required)**  | R2 bucket name                                                       |
-| `accountId`      | —                 | Cloudflare account ID (builds default endpoint)                      |
-| `endpoint`       | derived           | Explicit endpoint (B2 / other S3-compatible); overrides `accountId`  |
-| `accessKeyId`    | SDK default chain | R2 access key ID                                                     |
-| `secretAccessKey`| SDK default chain | R2 secret access key                                                 |
-| `sessionToken`   | —                 | Temporary credential session token                                   |
-| `prefix`         | `baileys_auth`    | Key prefix                                                           |
-| `session`        | `default`         | Session ID / namespace                                               |
-| `forcePathStyle` | —                 | Path-style addressing                                                |
-| `client`         | —                 | Existing `S3Client` — adapter does not close it                      |
-| `flushIntervalMs`| `0` (R2Db only)   | Upload batching window                                               |
+| Option            | Default           | Meaning                                                             |
+| ----------------- | ----------------- | ------------------------------------------------------------------- |
+| `bucket`          | — **(required)**  | R2 bucket name                                                      |
+| `accountId`       | —                 | Cloudflare account ID (builds default endpoint)                     |
+| `endpoint`        | derived           | Explicit endpoint (B2 / other S3-compatible); overrides `accountId` |
+| `accessKeyId`     | SDK default chain | R2 access key ID                                                    |
+| `secretAccessKey` | SDK default chain | R2 secret access key                                                |
+| `sessionToken`    | —                 | Temporary credential session token                                  |
+| `prefix`          | `baileys_auth`    | Key prefix                                                          |
+| `session`         | `default`         | Session ID / namespace                                              |
+| `forcePathStyle`  | —                 | Path-style addressing                                               |
+| `client`          | —                 | Existing `S3Client` — adapter does not close it                     |
+| `flushIntervalMs` | `0` (R2Db only)   | Upload batching window                                              |
 
 You need either `accountId` or an explicit `endpoint`.
 
@@ -134,10 +134,10 @@ const { state, saveCreds } = await useR2AuthState({
 
 ## Common errors
 
-| Error                                               | Fix                                                                     |
-| --------------------------------------------------- | ----------------------------------------------------------------------- |
-| `needs an accountId or an explicit endpoint`        | Pass `accountId` or `endpoint`                                          |
-| `Cannot find package '@aws-sdk/client-s3'`          | `yarn add @aws-sdk/client-s3`                                           |
-| `403` / `AccessDenied`                              | Token missing Object Read & Write or wrong bucket scope                 |
-| `InvalidAccessKeyId`                                | Wrong R2 access key; create a new API token                             |
-| Forgot env vars passed                                | Adapter doesn't auto-read `R2_*` env vars — pass options explicitly     |
+| Error                                        | Fix                                                                 |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| `needs an accountId or an explicit endpoint` | Pass `accountId` or `endpoint`                                      |
+| `Cannot find package '@aws-sdk/client-s3'`   | `yarn add @aws-sdk/client-s3`                                       |
+| `403` / `AccessDenied`                       | Token missing Object Read & Write or wrong bucket scope             |
+| `InvalidAccessKeyId`                         | Wrong R2 access key; create a new API token                         |
+| Forgot env vars passed                       | Adapter doesn't auto-read `R2_*` env vars — pass options explicitly |

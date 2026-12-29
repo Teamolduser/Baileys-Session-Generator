@@ -10,10 +10,10 @@ Store the WhatsApp session in an S3 bucket. Works with AWS S3, MinIO, Backblaze 
 
 ## Which one should I use?
 
-| Adapter            | Layout                                                    | Notes |
-| ------------------ | --------------------------------------------------------- | ----- |
-| `useS3AuthState`   | **one object per record**: `<prefix>/<session>/<type>/<id>.json` | Simple; more S3 requests per key write |
-| `useS3DbAuthState` | **one database object** `<prefix>/<session>.db.json`        | Batched upload; `flushIntervalMs` (default `0` = upload before `set()` resolves) |
+| Adapter            | Layout                                                           | Notes                                                                            |
+| ------------------ | ---------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| `useS3AuthState`   | **one object per record**: `<prefix>/<session>/<type>/<id>.json` | Simple; more S3 requests per key write                                           |
+| `useS3DbAuthState` | **one database object** `<prefix>/<session>.db.json`             | Batched upload; `flushIntervalMs` (default `0` = upload before `set()` resolves) |
 
 Both return `{ state, saveCreds, clearAuth, close }`.
 
@@ -61,17 +61,17 @@ await useS3AuthState({
 
 ## Options
 
-| Option           | Default                       | Meaning                                                           |
-| ---------------- | ----------------------------- | ----------------------------------------------------------------- |
-| `bucket`         | — **(required)**              | Bucket name                                                       |
-| `region`         | `AWS_REGION` env / `us-east-1`| AWS region                                                        |
-| `prefix`         | `baileys_auth`                | Key prefix                                                        |
-| `session`        | `default`                     | Session ID / namespace                                            |
-| `endpoint`       | —                             | Custom endpoint for MinIO / S3-compatible services                |
-| `forcePathStyle` | —                             | Needed by MinIO and some S3-compatible services                   |
-| `credentials`    | SDK default chain             | `{ accessKeyId, secretAccessKey, sessionToken? }`                 |
-| `client`         | —                             | Existing `S3Client` — adapter does not close it                   |
-| `flushIntervalMs`| `0` (S3Db only)               | Upload batching window for `keys.set()`                           |
+| Option            | Default                        | Meaning                                            |
+| ----------------- | ------------------------------ | -------------------------------------------------- |
+| `bucket`          | — **(required)**               | Bucket name                                        |
+| `region`          | `AWS_REGION` env / `us-east-1` | AWS region                                         |
+| `prefix`          | `baileys_auth`                 | Key prefix                                         |
+| `session`         | `default`                      | Session ID / namespace                             |
+| `endpoint`        | —                              | Custom endpoint for MinIO / S3-compatible services |
+| `forcePathStyle`  | —                              | Needed by MinIO and some S3-compatible services    |
+| `credentials`     | SDK default chain              | `{ accessKeyId, secretAccessKey, sessionToken? }`  |
+| `client`          | —                              | Existing `S3Client` — adapter does not close it    |
+| `flushIntervalMs` | `0` (S3Db only)                | Upload batching window for `keys.set()`            |
 
 Positional: `(bucket)`, `(bucket, session)`.
 
@@ -104,7 +104,12 @@ Positional: `(bucket)`, `(bucket, session)`.
      "Statement": [
        {
          "Effect": "Allow",
-         "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject", "s3:ListBucket"],
+         "Action": [
+           "s3:GetObject",
+           "s3:PutObject",
+           "s3:DeleteObject",
+           "s3:ListBucket"
+         ],
          "Resource": [
            "arn:aws:s3:::my-wa-auth-bucket",
            "arn:aws:s3:::my-wa-auth-bucket/*"
@@ -115,6 +120,7 @@ Positional: `(bucket)`, `(bucket, session)`.
    ```
 
    For quick testing `AmazonS3FullAccess` also works, but scoped is safer.
+
 4. Create user → open the user → **Security credentials** tab → **Create access key**.
 5. Choose **Application running outside AWS** → **Next** → **Create access key**.
 6. Copy the **Access key ID** and **Secret access key** (secret shown only once).
@@ -148,10 +154,10 @@ const { state, saveCreds } = await useS3AuthState({
 
 ## Common errors
 
-| Error                                         | Fix                                                                     |
-| --------------------------------------------- | ----------------------------------------------------------------------- |
-| `Cannot find package '@aws-sdk/client-s3'`    | `yarn add @aws-sdk/client-s3`                                           |
-| `AccessDenied` / `403`                        | IAM policy missing Get/Put/Delete/List for the bucket                   |
-| `NoSuchBucket`                                | Bucket name typo or wrong `region`                                      |
-| `InvalidAccessKeyId` / `SignatureDoesNotMatch`| Wrong keys or secret; regenerate access key                             |
-| MinIO `path-style` errors                     | Pass `endpoint` + `forcePathStyle: true`                                 |
+| Error                                          | Fix                                                   |
+| ---------------------------------------------- | ----------------------------------------------------- |
+| `Cannot find package '@aws-sdk/client-s3'`     | `yarn add @aws-sdk/client-s3`                         |
+| `AccessDenied` / `403`                         | IAM policy missing Get/Put/Delete/List for the bucket |
+| `NoSuchBucket`                                 | Bucket name typo or wrong `region`                    |
+| `InvalidAccessKeyId` / `SignatureDoesNotMatch` | Wrong keys or secret; regenerate access key           |
+| MinIO `path-style` errors                      | Pass `endpoint` + `forcePathStyle: true`              |

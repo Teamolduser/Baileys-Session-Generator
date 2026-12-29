@@ -46,19 +46,19 @@ Positional form: `(binding)`, `(databaseId, apiToken, session)`.
 
 ## Options
 
-| Option         | Default                                 | Meaning                                              |
-| -------------- | --------------------------------------- | ---------------------------------------------------- |
-| `accountId`    | env `CLOUDFLARE_ACCOUNT_ID`             | Cloudflare account ID (REST)                         |
-| `apiToken`     | env `CLOUDFLARE_API_TOKEN`              | Token with **Account → D1 → Edit**                    |
-| `databaseId`   | — (required for REST)                   | D1 database UUID                                      |
-| `binding`      | —                                       | Workers `D1Database` binding (`env.DB`)              |
-| `endpoint`     | `https://api.cloudflare.com/client/v4`  | API base URL                                          |
-| `fetch`        | global `fetch`                          | Custom fetch implementation                           |
-| `timeoutMs`    | `30000`                                 | REST request timeout                                  |
-| `retries`      | `3`                                     | Retries on 429/5xx                                    |
-| `retryDelayMs` | `250`                                   | First retry delay (doubles each time)                 |
-| `session`      | `default`                               | Session ID / namespace                                |
-| `table`        | `baileys_auth`                          | Table name                                            |
+| Option         | Default                                | Meaning                                 |
+| -------------- | -------------------------------------- | --------------------------------------- |
+| `accountId`    | env `CLOUDFLARE_ACCOUNT_ID`            | Cloudflare account ID (REST)            |
+| `apiToken`     | env `CLOUDFLARE_API_TOKEN`             | Token with **Account → D1 → Edit**      |
+| `databaseId`   | — (required for REST)                  | D1 database UUID                        |
+| `binding`      | —                                      | Workers `D1Database` binding (`env.DB`) |
+| `endpoint`     | `https://api.cloudflare.com/client/v4` | API base URL                            |
+| `fetch`        | global `fetch`                         | Custom fetch implementation             |
+| `timeoutMs`    | `30000`                                | REST request timeout                    |
+| `retries`      | `3`                                    | Retries on 429/5xx                      |
+| `retryDelayMs` | `250`                                  | First retry delay (doubles each time)   |
+| `session`      | `default`                              | Session ID / namespace                  |
+| `table`        | `baileys_auth`                         | Table name                              |
 
 ---
 
@@ -115,9 +115,9 @@ const { state, saveCreds } = await useD1AuthState({
 
 ## Common errors
 
-| Error                                                    | Fix                                                                 |
-| -------------------------------------------------------- | ------------------------------------------------------------------- |
-| `needs a D1 binding, or accountId, databaseId and apiToken` | Pass the Workers binding, or all three REST values                |
-| `400` / `Authentication error` from REST API             | Token missing **D1 Edit** permission or wrong account              |
-| `404` / `Invalid database`                               | `databaseId` is not a UUID from `wrangler d1 list`                  |
-| `429` / `5xx`                                            | Adapter retries automatically; increase `retries`/`timeoutMs` if needed |
+| Error                                                       | Fix                                                                     |
+| ----------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `needs a D1 binding, or accountId, databaseId and apiToken` | Pass the Workers binding, or all three REST values                      |
+| `400` / `Authentication error` from REST API                | Token missing **D1 Edit** permission or wrong account                   |
+| `404` / `Invalid database`                                  | `databaseId` is not a UUID from `wrangler d1 list`                      |
+| `429` / `5xx`                                               | Adapter retries automatically; increase `retries`/`timeoutMs` if needed |

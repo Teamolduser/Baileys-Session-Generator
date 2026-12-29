@@ -10,10 +10,10 @@ Redis is fast and great when you run many bots or want quick key reads. Make sur
 
 ## Which one should I use?
 
-| Adapter              | Client                                   | Notes |
-| -------------------- | ---------------------------------------- | ----- |
-| `useRedisAuthState`  | `ioredis` (preferred) or node-redis      | One hash per type: `<prefix>:<session>:<type>` |
-| `useRedisAuthState2` | node-redis `redis` (v4+)                 | `closeClient: true` also closes a client you passed |
+| Adapter              | Client                              | Notes                                               |
+| -------------------- | ----------------------------------- | --------------------------------------------------- |
+| `useRedisAuthState`  | `ioredis` (preferred) or node-redis | One hash per type: `<prefix>:<session>:<type>`      |
+| `useRedisAuthState2` | node-redis `redis` (v4+)            | `closeClient: true` also closes a client you passed |
 
 Both return `{ state, saveCreds, clearAuth, close }`.
 
@@ -48,19 +48,22 @@ const a = await useRedisAuthState2({
 Your own client:
 
 ```js
-const a = await useRedisAuthState({ client: myIoRedisClient, session: "bot-1" });
+const a = await useRedisAuthState({
+  client: myIoRedisClient,
+  session: "bot-1",
+});
 ```
 
 ## Options
 
-| Option        | Default          | Meaning                                                          |
-| ------------- | ---------------- | ---------------------------------------------------------------- |
-| `uri` / `url` | —                | Connection URL (`redis://` / `rediss://`)                        |
-| `client`      | —                | Existing client — adapter **does not close it** (unless `closeClient` on Redis2) |
-| `config`      | —                | Extra ioredis / node-redis client options                        |
-| `session`     | `default`        | Session ID / namespace                                           |
-| `prefix`      | `baileys_auth`   | Key prefix                                                       |
-| `closeClient` | `false`          | Redis2 only: close a user-supplied client in `close()`           |
+| Option        | Default        | Meaning                                                                          |
+| ------------- | -------------- | -------------------------------------------------------------------------------- |
+| `uri` / `url` | —              | Connection URL (`redis://` / `rediss://`)                                        |
+| `client`      | —              | Existing client — adapter **does not close it** (unless `closeClient` on Redis2) |
+| `config`      | —              | Extra ioredis / node-redis client options                                        |
+| `session`     | `default`      | Session ID / namespace                                                           |
+| `prefix`      | `baileys_auth` | Key prefix                                                                       |
+| `closeClient` | `false`        | Redis2 only: close a user-supplied client in `close()`                           |
 
 Positional: `(uri)`, `(uri, session)`, `({ client })`.
 
@@ -130,10 +133,10 @@ const { state, saveCreds } = await useRedisAuthState({
 
 ## Common errors
 
-| Error                                      | Fix                                                                    |
-| ------------------------------------------ | ---------------------------------------------------------------------- |
-| `needs a client, a uri or a url`           | `REDIS_URL` empty or not passed                                        |
-| `redis client exposes none of ...`         | Pass a real ioredis / node-redis client                                |
-| `ECONNREFUSED` / TLS errors on Upstash     | Use `rediss://` (double s) + correct password/host                     |
-| Session lost after restart                 | Persistence is off or eviction policy deleting keys — enable RDB/AOF   |
-| `WRONGPASS` / NOAUTH                       | Password missing or wrong in URL; URL-encode special chars             |
+| Error                                  | Fix                                                                  |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `needs a client, a uri or a url`       | `REDIS_URL` empty or not passed                                      |
+| `redis client exposes none of ...`     | Pass a real ioredis / node-redis client                              |
+| `ECONNREFUSED` / TLS errors on Upstash | Use `rediss://` (double s) + correct password/host                   |
+| Session lost after restart             | Persistence is off or eviction policy deleting keys — enable RDB/AOF |
+| `WRONGPASS` / NOAUTH                   | Password missing or wrong in URL; URL-encode special chars           |

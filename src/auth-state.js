@@ -182,7 +182,11 @@ export const AUTH_ADAPTER = resolveAdapterName();
 export function assertAuthConfig() {
   switch (AUTH_ADAPTER) {
     case "postgres":
-      requiredEnv("DATABASE_URL", "postgres", "set it or use AUTH_ADAPTER=singlefile");
+      requiredEnv(
+        "DATABASE_URL",
+        "postgres",
+        "set it or use AUTH_ADAPTER=singlefile",
+      );
       break;
     case "mysql":
       requiredEnv("MYSQL_URI", "mysql", "mysql://user:pass@host:3306/db");
@@ -221,7 +225,11 @@ export function assertAuthConfig() {
       }
       break;
     case "dynamodb":
-      requiredEnv("DYNAMODB_TABLE", "dynamodb", "DynamoDB table name (pk/sk string keys)");
+      requiredEnv(
+        "DYNAMODB_TABLE",
+        "dynamodb",
+        "DynamoDB table name (pk/sk string keys)",
+      );
       break;
     case "s3":
     case "s3-db":
@@ -246,7 +254,10 @@ export function assertAuthConfig() {
       break;
     case "firebase-dataconnect":
       requiredEnv("FIREBASE_DATACONNECT_ENDPOINT", "firebase-dataconnect");
-      if (!env("FIREBASE_DATACONNECT_ACCESS_TOKEN") && !env("FIREBASE_DATACONNECT_TOKEN")) {
+      if (
+        !env("FIREBASE_DATACONNECT_ACCESS_TOKEN") &&
+        !env("FIREBASE_DATACONNECT_TOKEN")
+      ) {
         throw new Error(
           "AUTH_ADAPTER=firebase-dataconnect needs FIREBASE_DATACONNECT_ACCESS_TOKEN",
         );
@@ -277,7 +288,9 @@ export function authStorageLabel() {
     case "nedb":
       return `nedb (${env("NEDB_PATH") || "auth_info/auth.nedb"})`;
     case "turso":
-      return env("TURSO_URL") ? "turso (TURSO_URL)" : `turso (${env("TURSO_PATH")})`;
+      return env("TURSO_URL")
+        ? "turso (TURSO_URL)"
+        : `turso (${env("TURSO_PATH")})`;
     default:
       return AUTH_ADAPTER;
   }
@@ -351,7 +364,8 @@ const URL_SCHEME_HINTS = {
   "s3-db": "s3://<accessKeyId>:<secretAccessKey>@<bucket>?region=<region>",
   r2: "r2://<accountId>:<accessKeyId>:<secretAccessKey>@<bucket>",
   "r2-db": "r2://<accountId>:<accessKeyId>:<secretAccessKey>@<bucket>",
-  "firebase-rtdb": "https://<project>-default-rtdb.<region>.firebasedatabase.app",
+  "firebase-rtdb":
+    "https://<project>-default-rtdb.<region>.firebasedatabase.app",
   firestore: "firestore://<projectId>",
   "firebase-dataconnect": "https://firebasedataconnect.googleapis.com/v1/...",
 };
@@ -363,10 +377,9 @@ function normalizeDatabaseUrl(raw, adapter = "") {
   if (pattern && !pattern.test(url)) {
     const expected =
       URL_SCHEME_HINTS[adapter] || "postgres:// or postgresql://";
-    throw Object.assign(
-      new Error(`databaseUrl must start with ${expected}`),
-      { status: 400 },
-    );
+    throw Object.assign(new Error(`databaseUrl must start with ${expected}`), {
+      status: 400,
+    });
   }
   return url;
 }
@@ -403,7 +416,9 @@ const OVERRIDE_ADAPTERS = new Set([
 ]);
 
 function normalizeAdapterName(raw) {
-  const value = String(raw || "").trim().toLowerCase();
+  const value = String(raw || "")
+    .trim()
+    .toLowerCase();
   if (!value || value === "auto" || value === "default") return "";
   const name = ALIASES[value];
   if (!name || !OVERRIDE_ADAPTERS.has(name)) {
@@ -452,7 +467,9 @@ function parseNekoDbUrl(rawUrl) {
   }
   if (!url.host) {
     throw Object.assign(
-      new Error("NekoDB Database URL must look like nekodb://username:password@host"),
+      new Error(
+        "NekoDB Database URL must look like nekodb://username:password@host",
+      ),
       { status: 400 },
     );
   }
@@ -560,9 +577,7 @@ function parseMongoUrlParts(raw, label) {
 function parseD1Url(raw) {
   const format = "d1://<accountId>:<apiToken>@<databaseId>";
   const u = parseAuthUrl(raw, "D1", format);
-  const pathId = decodePart(
-    u.pathname.replace(/^\/+/, "").replace(/\/+$/, ""),
-  );
+  const pathId = decodePart(u.pathname.replace(/^\/+/, "").replace(/\/+$/, ""));
   const accountId =
     decodePart(u.username) ||
     (pathId ? decodePart(u.hostname) : "") ||
@@ -588,14 +603,12 @@ function parseD1Url(raw) {
 }
 
 function parseDynamoDbUrl(raw) {
-  const format =
-    "dynamodb://<accessKeyId>:<secretAccessKey>@<region>/<table>";
+  const format = "dynamodb://<accessKeyId>:<secretAccessKey>@<region>/<table>";
   const u = parseAuthUrl(raw, "DynamoDB", format);
   const tablePath = decodePart(
     u.pathname.replace(/^\/+/, "").replace(/\/+$/, ""),
   );
-  const table =
-    tablePath || queryValue(u, "table") || env("DYNAMODB_TABLE");
+  const table = tablePath || queryValue(u, "table") || env("DYNAMODB_TABLE");
   const region =
     (tablePath ? decodePart(u.hostname) : "") ||
     queryValue(u, "region") ||
@@ -675,11 +688,7 @@ function parseS3Url(raw) {
       undefined,
     forcePathStyle: flagValue(u, "forcePathStyle", "S3_FORCE_PATH_STYLE"),
     prefix: queryValue(u, "prefix") || env("S3_PREFIX") || undefined,
-    flushIntervalMs: numberOption(
-      u,
-      "flushIntervalMs",
-      "S3_FLUSH_INTERVAL_MS",
-    ),
+    flushIntervalMs: numberOption(u, "flushIntervalMs", "S3_FLUSH_INTERVAL_MS"),
     credentials:
       accessKeyId && secretAccessKey
         ? {
@@ -692,8 +701,7 @@ function parseS3Url(raw) {
 }
 
 function parseR2Url(raw) {
-  const format =
-    "r2://<accountId>:<accessKeyId>:<secretAccessKey>@<bucket>";
+  const format = "r2://<accountId>:<accessKeyId>:<secretAccessKey>@<bucket>";
   const u = parseAuthUrl(raw, "R2", format);
   const bucket =
     decodePart(u.hostname) || queryValue(u, "bucket") || env("R2_BUCKET");
@@ -733,11 +741,7 @@ function parseR2Url(raw) {
     endpoint,
     forcePathStyle: flagValue(u, "forcePathStyle", "R2_FORCE_PATH_STYLE"),
     prefix: queryValue(u, "prefix") || env("R2_PREFIX") || undefined,
-    flushIntervalMs: numberOption(
-      u,
-      "flushIntervalMs",
-      "R2_FLUSH_INTERVAL_MS",
-    ),
+    flushIntervalMs: numberOption(u, "flushIntervalMs", "R2_FLUSH_INTERVAL_MS"),
     accessKeyId,
     secretAccessKey,
     sessionToken:
@@ -746,8 +750,7 @@ function parseR2Url(raw) {
 }
 
 function parseFirebaseRtdbUrl(raw) {
-  const format =
-    "https://<project>-default-rtdb.<region>.firebasedatabase.app";
+  const format = "https://<project>-default-rtdb.<region>.firebasedatabase.app";
   const u = parseAuthUrl(raw, "Firebase Realtime Database", format);
   if (!/^https?:$/i.test(u.protocol) || !u.hostname) {
     throw invalidUrl("Firebase Realtime Database", format);
@@ -772,9 +775,7 @@ function parseFirestoreUrl(raw) {
     throw invalidUrl("Firestore", format);
   }
   const projectId =
-    decodePart(
-      u.pathname.replace(/^\/+/, "").replace(/\/+$/, ""),
-    ) ||
+    decodePart(u.pathname.replace(/^\/+/, "").replace(/\/+$/, "")) ||
     decodePart(u.hostname) ||
     queryValue(u, "projectId") ||
     "";
@@ -817,7 +818,8 @@ function parseDataConnectUrl(raw) {
   return {
     endpoint: `${u.protocol}//${u.host}${u.pathname}`,
     accessToken,
-    table: queryValue(u, "table") || env("FIREBASE_DATACONNECT_TABLE") || undefined,
+    table:
+      queryValue(u, "table") || env("FIREBASE_DATACONNECT_TABLE") || undefined,
     sessionColumn:
       queryValue(u, "sessionColumn") ||
       env("FIREBASE_DATACONNECT_SESSION_COLUMN") ||
@@ -934,10 +936,7 @@ export async function createAuthState(sessionId, options = {}) {
   // Backward compat: a databaseUrl with no explicit auth system means Postgres.
   const effectiveAdapter =
     adapterOverride || (rawDatabaseUrl ? "postgres" : "");
-  const databaseUrl = normalizeDatabaseUrl(
-    rawDatabaseUrl,
-    effectiveAdapter,
-  );
+  const databaseUrl = normalizeDatabaseUrl(rawDatabaseUrl, effectiveAdapter);
 
   if (!adapterOverride && databaseUrl) {
     return createPostgresAuthState(sessionId, databaseUrl);
@@ -993,10 +992,7 @@ export async function createAuthState(sessionId, options = {}) {
       const dbPath =
         env("SQLITE_PATH") || env("AUTH_DB_PATH") || "auth_info/auth.db";
       ensureParent(dbPath);
-      return normalizeAuth(
-        "sqlite-v1",
-        await useSqliteAuthState({ dbPath }),
-      );
+      return normalizeAuth("sqlite-v1", await useSqliteAuthState({ dbPath }));
     }
 
     case "sqlite-baileys": {
@@ -1023,12 +1019,7 @@ export async function createAuthState(sessionId, options = {}) {
       return normalizeAuth(
         "mongo",
         await useMongoAuthState2({
-          uri: dbUrlFor(
-            override,
-            databaseUrl,
-            env("MONGODB_URI"),
-            "MongoDB",
-          ),
+          uri: dbUrlFor(override, databaseUrl, env("MONGODB_URI"), "MongoDB"),
           dbName: env("MONGODB_DB") || undefined,
           collectionName: env("MONGODB_COLLECTION") || "baileys_auth",
           session: sessionId,
@@ -1036,7 +1027,12 @@ export async function createAuthState(sessionId, options = {}) {
       );
 
     case "mongo-file": {
-      const uri = dbUrlFor(override, databaseUrl, env("MONGODB_URI"), "MongoDB");
+      const uri = dbUrlFor(
+        override,
+        databaseUrl,
+        env("MONGODB_URI"),
+        "MongoDB",
+      );
       const { dbName, collectionName } = parseMongoUrlParts(uri, "MongoDB");
       const collection = getMongoClient(uri)
         .db(dbName || undefined)
@@ -1048,7 +1044,12 @@ export async function createAuthState(sessionId, options = {}) {
     }
 
     case "mongo-v1": {
-      const uri = dbUrlFor(override, databaseUrl, env("MONGODB_URI"), "MongoDB");
+      const uri = dbUrlFor(
+        override,
+        databaseUrl,
+        env("MONGODB_URI"),
+        "MongoDB",
+      );
       const { dbName, collectionName } = parseMongoUrlParts(uri, "MongoDB");
       return normalizeAuth(
         "mongo-v1",
@@ -1300,8 +1301,7 @@ export async function createAuthState(sessionId, options = {}) {
             : undefined,
         };
       }
-      const factory =
-        adapter === "r2-db" ? useR2DbAuthState : useR2AuthState;
+      const factory = adapter === "r2-db" ? useR2DbAuthState : useR2AuthState;
       return normalizeAuth(
         adapter,
         await factory({ ...opts, session: sessionId }),

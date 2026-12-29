@@ -27,18 +27,22 @@ Positional forms:
 
 ```js
 await useMySQLAuthState("mysql://user:pass@host:3306/mydb");
-await useMySQLAuthState("mysql://user:pass@host:3306/mydb", "baileys_auth", "bot-1");
+await useMySQLAuthState(
+  "mysql://user:pass@host:3306/mydb",
+  "baileys_auth",
+  "bot-1",
+);
 ```
 
 ## Options
 
-| Option             | Default                   | Meaning                                         |
-| ------------------ | ------------------------- | ----------------------------------------------- |
-| `uri` / `url`      | —                         | MySQL connection URI                            |
-| `pool`             | —                         | Your own `mysql2/promise` pool (not closed)     |
-| `config`           | —                         | `mysql2` pool config (when no pool/URI passed)  |
-| `table`            | `baileys_auth`            | Table name — plain identifier only              |
-| `session`          | `default`                 | Session ID / namespace inside the table         |
+| Option        | Default        | Meaning                                        |
+| ------------- | -------------- | ---------------------------------------------- |
+| `uri` / `url` | —              | MySQL connection URI                           |
+| `pool`        | —              | Your own `mysql2/promise` pool (not closed)    |
+| `config`      | —              | `mysql2` pool config (when no pool/URI passed) |
+| `table`       | `baileys_auth` | Table name — plain identifier only             |
+| `session`     | `default`      | Session ID / namespace inside the table        |
 
 The table is created automatically with:
 
@@ -126,9 +130,9 @@ const { state, saveCreds } = await useMySQLAuthState({
 
 ## Common errors
 
-| Error                                       | Fix                                                       |
-| ------------------------------------------- | --------------------------------------------------------- |
-| `needs a pool, a uri, or a config`          | `MYSQL_URI` is empty / invalid                            |
-| `table name must be a plain identifier`     | Don't use `-`, spaces or `db.table` in `table`            |
-| `PROTOCOL_CONNECTION_LOST` / SSL errors     | Provider needs TLS — add `ssl` via `config` or your pool  |
-| `Connection limit reached`                  | Reuse one pool instead of creating a pool per call         |
+| Error                                   | Fix                                                      |
+| --------------------------------------- | -------------------------------------------------------- |
+| `needs a pool, a uri, or a config`      | `MYSQL_URI` is empty / invalid                           |
+| `table name must be a plain identifier` | Don't use `-`, spaces or `db.table` in `table`           |
+| `PROTOCOL_CONNECTION_LOST` / SSL errors | Provider needs TLS — add `ssl` via `config` or your pool |
+| `Connection limit reached`              | Reuse one pool instead of creating a pool per call       |

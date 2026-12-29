@@ -29,15 +29,15 @@ Positional: `(table)`, `(table, session)`.
 
 ## Options
 
-| Option        | Default                        | Meaning                                                              |
-| ------------- | ------------------------------ | -------------------------------------------------------------------- |
-| `table`       | — **(required)**               | DynamoDB table name                                                  |
-| `region`      | `AWS_REGION` env / `us-east-1` | AWS region                                                           |
-| `prefix`      | `baileys_auth`                 | Key prefix                                                           |
-| `session`     | `default`                      | Session ID / namespace                                               |
-| `endpoint`    | —                              | Custom endpoint (DynamoDB Local/gateway)                             |
-| `credentials` | SDK default chain              | `{ accessKeyId, secretAccessKey, sessionToken? }`                    |
-| `client`      | —                              | Existing `DynamoDBClient` — adapter does not close it                |
+| Option        | Default                        | Meaning                                               |
+| ------------- | ------------------------------ | ----------------------------------------------------- |
+| `table`       | — **(required)**               | DynamoDB table name                                   |
+| `region`      | `AWS_REGION` env / `us-east-1` | AWS region                                            |
+| `prefix`      | `baileys_auth`                 | Key prefix                                            |
+| `session`     | `default`                      | Session ID / namespace                                |
+| `endpoint`    | —                              | Custom endpoint (DynamoDB Local/gateway)              |
+| `credentials` | SDK default chain              | `{ accessKeyId, secretAccessKey, sessionToken? }`     |
+| `client`      | —                              | Existing `DynamoDBClient` — adapter does not close it |
 
 ### Key layout
 
@@ -137,10 +137,10 @@ const { state, saveCreds } = await useDynamoDBAuthState({
 
 ## Common errors
 
-| Error                                          | Fix                                                                 |
-| ---------------------------------------------- | ------------------------------------------------------------------- |
-| `needs a table`                                | `DYNAMODB_TABLE` missing                                            |
-| `ResourceNotFoundException`                    | Table doesn't exist or is in a different `region`                   |
-| `ValidationException: key schema`              | Table keys must be `pk` (String) + `sk` (String)                    |
-| `Cannot find package '@aws-sdk/client-dynamodb'` | `yarn add @aws-sdk/client-dynamodb`                               |
-| `AccessDeniedException`                        | IAM policy missing DynamoDB actions on that table                   |
+| Error                                            | Fix                                               |
+| ------------------------------------------------ | ------------------------------------------------- |
+| `needs a table`                                  | `DYNAMODB_TABLE` missing                          |
+| `ResourceNotFoundException`                      | Table doesn't exist or is in a different `region` |
+| `ValidationException: key schema`                | Table keys must be `pk` (String) + `sk` (String)  |
+| `Cannot find package '@aws-sdk/client-dynamodb'` | `yarn add @aws-sdk/client-dynamodb`               |
+| `AccessDeniedException`                          | IAM policy missing DynamoDB actions on that table |

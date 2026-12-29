@@ -12,10 +12,10 @@ Stores the whole auth state in one JSON file. The **modern** adapter uses an in-
 
 ## Which one should I use?
 
-| Adapter                        | Async? | Write safety                         | Returns |
-| ------------------------------ | ------ | ------------------------------------ | ------- |
-| `useSingleFileAuthState`       | yes    | debounced (3s) atomic temp→rename    | `{ state, saveCreds, saveState, clearAuth, flush }` |
-| `useSingleFileAuthStateLegacy` | no (sync) | `writeFileSync` every `set()` — not atomic | `{ state, saveState }` (deprecated) |
+| Adapter                        | Async?    | Write safety                               | Returns                                             |
+| ------------------------------ | --------- | ------------------------------------------ | --------------------------------------------------- |
+| `useSingleFileAuthState`       | yes       | debounced (3s) atomic temp→rename          | `{ state, saveCreds, saveState, clearAuth, flush }` |
+| `useSingleFileAuthStateLegacy` | no (sync) | `writeFileSync` every `set()` — not atomic | `{ state, saveState }` (deprecated)                 |
 
 **Use the modern `useSingleFileAuthState`.** Never use Legacy in production.
 
@@ -38,10 +38,10 @@ await s.flush();
 
 Options:
 
-| Option      | Meaning                                                          |
-| ----------- | ---------------------------------------------------------------- |
-| file path   | Positional string, or `{ filename }` / `{ fileName }`            |
-| `session`   | Namespace inside the file: keys stored as `<session>:<key>`      |
+| Option    | Meaning                                                     |
+| --------- | ----------------------------------------------------------- |
+| file path | Positional string, or `{ filename }` / `{ fileName }`       |
+| `session` | Namespace inside the file: keys stored as `<session>:<key>` |
 
 Returned methods:
 
@@ -85,8 +85,8 @@ sock.ev.on("creds.update", s.saveCreds);
 
 ## Common errors
 
-| Problem                                 | Fix                                                                  |
-| --------------------------------------- | -------------------------------------------------------------------- |
-| Creds not saved immediately             | Call `await s.flush()` instead of relying on the 3s debounce          |
-| Session lost on restart/redeploy        | Ephemeral disk — add a volume or switch to a DB adapter               |
-| Corrupt JSON after crash (Legacy)       | Use the modern `useSingleFileAuthState` (atomic temp→rename writes)   |
+| Problem                           | Fix                                                                 |
+| --------------------------------- | ------------------------------------------------------------------- |
+| Creds not saved immediately       | Call `await s.flush()` instead of relying on the 3s debounce        |
+| Session lost on restart/redeploy  | Ephemeral disk — add a volume or switch to a DB adapter             |
+| Corrupt JSON after crash (Legacy) | Use the modern `useSingleFileAuthState` (atomic temp→rename writes) |

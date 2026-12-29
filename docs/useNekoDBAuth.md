@@ -41,11 +41,11 @@ Positional forms: `(db)`, `(db, collectionName, { session })`.
 
 ## Options
 
-| Option           | Default        | Meaning                                                          |
-| ---------------- | -------------- | ---------------------------------------------------------------- |
-| `db` / `client` / `instance` | — | Connected NekoDB instance (must have `.collection(name)`) |
-| `collectionName` / `collection` / `connectionName` | `baileys_auth` | Collection name |
-| `session`        | no prefix      | Namespace: keys stored as `<session>:<type>-<id>`                 |
+| Option                                             | Default        | Meaning                                                   |
+| -------------------------------------------------- | -------------- | --------------------------------------------------------- |
+| `db` / `client` / `instance`                       | —              | Connected NekoDB instance (must have `.collection(name)`) |
+| `collectionName` / `collection` / `connectionName` | `baileys_auth` | Collection name                                           |
+| `session`                                          | no prefix      | Namespace: keys stored as `<session>:<type>-<id>`         |
 
 Returns `{ state, saveCreds, clearAuth }`. `clearAuth()` drops the whole collection when no `session` is set; with a session it only clears that session's keys. There is no `close()` — you own the client.
 
@@ -97,9 +97,9 @@ const { state, saveCreds } = await useNekoDBAuth({
 
 ## Common errors
 
-| Error                                                   | Fix                                                                  |
-| ------------------------------------------------------- | -------------------------------------------------------------------- |
-| `the first argument must be a connected NekoDB instance`| Pass a real connected `db` with `.collection()`, not a URL or config |
-| `db.collection(...).helper is not a function`           | Your NekoDB client/API version doesn't match the expected shape      |
+| Error                                                    | Fix                                                                  |
+| -------------------------------------------------------- | -------------------------------------------------------------------- |
+| `the first argument must be a connected NekoDB instance` | Pass a real connected `db` with `.collection()`, not a URL or config |
+| `db.collection(...).helper is not a function`            | Your NekoDB client/API version doesn't match the expected shape      |
 | Keys not visible in another bot                          | Different `session` (or none) → different key prefix                 |
 | `clearAuth()` wiped other bots                           | Call it with a `session` option set, or per-bot collection           |

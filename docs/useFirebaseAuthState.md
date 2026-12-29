@@ -1,6 +1,7 @@
 # Firebase Auth State (`useFirebaseAuthState` / `useFirestoreAuthState` / `useFirebaseDataConnectAuthState`)
 
 > **Adapters in this file:**
+>
 > - `useFirebaseAuthState` — Firebase Realtime Database
 > - `useFirestoreAuthState` — Cloud Firestore
 > - `useFirebaseDataConnectAuthState` — Firebase Data Connect (GraphQL, advanced)
@@ -137,11 +138,11 @@ const { state, saveCreds } = await useFirebaseAuthState({
 
 ## Common errors
 
-| Error                                        | Fix                                                                                   |
-| -------------------------------------------- | ------------------------------------------------------------------------------------- |
-| `Cannot find package 'firebase-admin'`       | `yarn add firebase-admin`                                                             |
-| `needs a databaseURL (or an existing database)` | Set `FIREBASE_DATABASE_URL` from the RTDB page                                     |
-| `needs a projectId (or an existing firestore)` | Set `FIREBASE_PROJECT_ID` from Project Settings                                    |
-| `ENOENT: serviceAccount.json`                | Wrong relative path or file not on host — mount it as a secret/volume                 |
-| `PERMISSION_DENIED` / `403`                  | Service account key from wrong project, or API disabled in Google Cloud                |
-| `5 NOT_FOUND` creating database              | Enable Realtime Database / Firestore in the Firebase console first                    |
+| Error                                           | Fix                                                                     |
+| ----------------------------------------------- | ----------------------------------------------------------------------- |
+| `Cannot find package 'firebase-admin'`          | `yarn add firebase-admin`                                               |
+| `needs a databaseURL (or an existing database)` | Set `FIREBASE_DATABASE_URL` from the RTDB page                          |
+| `needs a projectId (or an existing firestore)`  | Set `FIREBASE_PROJECT_ID` from Project Settings                         |
+| `ENOENT: serviceAccount.json`                   | Wrong relative path or file not on host — mount it as a secret/volume   |
+| `PERMISSION_DENIED` / `403`                     | Service account key from wrong project, or API disabled in Google Cloud |
+| `5 NOT_FOUND` creating database                 | Enable Realtime Database / Firestore in the Firebase console first      |

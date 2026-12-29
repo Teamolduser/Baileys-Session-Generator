@@ -15,7 +15,9 @@ import makeWASocket, {
 let cachedWaVersion = null;
 
 // Session message ka builder: "v1" (Button, native Copy) ya "v2" (ButtonV2, legacy buttons)
-const SESSION_MSG_BUILDER = (process.env.SESSION_MSG_BUILDER || "v1").toLowerCase();
+const SESSION_MSG_BUILDER = (
+  process.env.SESSION_MSG_BUILDER || "v1"
+).toLowerCase();
 import pino from "pino";
 import {
   assertAuthConfig,
@@ -63,7 +65,9 @@ const SESSION_ID_REGEX = /^[A-Za-z0-9_-]{4,64}$/;
 
 function sanitizeSessionId(rawId) {
   if (!rawId) return undefined;
-  const id = String(rawId || "").trim().replace(/^SESSION_PREFIX_/, "");
+  const id = String(rawId || "")
+    .trim()
+    .replace(/^SESSION_PREFIX_/, "");
   if (SESSION_ID_REGEX.test(id)) return id;
   return undefined;
 }
@@ -194,7 +198,7 @@ async function linkWhatsApp(
           opened = true;
           clearTimeout(idle);
           try {
-            await delay(500);
+            await delay(5000);
 
             const selfJid = selfJidFrom(sock);
             if (!selfJid) {
@@ -210,7 +214,10 @@ async function linkWhatsApp(
                 await auth.saveCreds();
                 await flushAuth(auth);
               } catch (e) {
-                console.error("[wa] saveCreds/flushAuth failed (non-fatal):", e.message);
+                console.error(
+                  "[wa] saveCreds/flushAuth failed (non-fatal):",
+                  e.message,
+                );
               }
               const fileData = readFileSync(authFile.path);
               console.log("[wa] sending auth file:", authFile.path);
@@ -222,19 +229,19 @@ async function linkWhatsApp(
               });
             } else {
               try {
-if (msgBuilder === "v2") {
-                    const mb2 = new ButtonV2(sock)
-                      .setTitle("✅ WhatsApp Session Linked")
-                      .setBody(
-                        "Your session was created successfully.\n\n" +
-                          `Session ID:\n${sessionId}`,
-                      )
-                      .setFooter(
-                        "⚠️ Keep this ID private — anyone who has it can access this WhatsApp session.",
-                      )
-                      .addCopy("📋 Copy Session ID", sessionId);
-                    await mb2.send(selfJid);
-                  } else {
+                if (msgBuilder === "v2") {
+                  const mb2 = new ButtonV2(sock)
+                    .setTitle("✅ WhatsApp Session Linked")
+                    .setBody(
+                      "Your session was created successfully.\n\n" +
+                        `Session ID:\n${sessionId}`,
+                    )
+                    .setFooter(
+                      "⚠️ Keep this ID private — anyone who has it can access this WhatsApp session.",
+                    )
+                    .addCopy("📋 Copy Session ID", sessionId);
+                  await mb2.send(selfJid);
+                } else {
                   const mb = new Button(sock)
                     .setTitle("✅ WhatsApp Session Linked")
                     .setBody(
@@ -246,20 +253,23 @@ if (msgBuilder === "v2") {
                     )
                     .addCopy("📋 Copy Session ID", sessionId);
                   await mb.send(selfJid);
-                  }
-                } catch (e) {
-                  console.error("[wa] interactive session message failed:", e.message);
-                  await sock.sendMessage(selfJid, {
-                    text:
-                      "✅ *WhatsApp Session Linked*\n\n" +
-                        "Your session was created successfully.\n\n" +
-                        `*Session ID:* \`${sessionId}\`\n\n` +
-                        "⚠️ _Keep this ID private — anyone who has it can access this WhatsApp session._",
-                  });
                 }
+              } catch (e) {
+                console.error(
+                  "[wa] interactive session message failed:",
+                  e.message,
+                );
+                await sock.sendMessage(selfJid, {
+                  text:
+                    "✅ *WhatsApp Session Linked*\n\n" +
+                    "Your session was created successfully.\n\n" +
+                    `*Session ID:* \`${sessionId}\`\n\n` +
+                    "⚠️ _Keep this ID private — anyone who has it can access this WhatsApp session._",
+                });
+              }
             }
 
-            await delay(800);
+            await delay(1000);
             await flushAuth(auth);
             sock.end(undefined);
           } catch (e) {
@@ -278,9 +288,14 @@ if (msgBuilder === "v2") {
           if (is515 || code === DisconnectReason.restartRequired) {
             console.log("[wa] restart required:", code);
             await closeAuth(auth).catch(console.error);
-            await linkWhatsApp(mode, number, sessionId, null, authOptions, msgBuilder).catch(
-                console.error,
-            );
+            await linkWhatsApp(
+              mode,
+              number,
+              sessionId,
+              null,
+              authOptions,
+              msgBuilder,
+            ).catch(console.error);
           } else if (code === DisconnectReason.loggedOut) {
             console.log("[wa] logged out");
             await closeAuth(auth).catch(console.error);
@@ -307,7 +322,9 @@ app.post("/pair", async (req, res, next) => {
       adapter: String(req.body?.adapter || "").trim(),
       databaseUrl: String(req.body?.databaseUrl || "").trim(),
     };
-    const msgBuilder = ["v1", "v2"].includes(String(req.body?.msgBuilder || "").toLowerCase())
+    const msgBuilder = ["v1", "v2"].includes(
+      String(req.body?.msgBuilder || "").toLowerCase(),
+    )
       ? String(req.body.msgBuilder).toLowerCase()
       : null;
 
@@ -320,7 +337,7 @@ app.post("/pair", async (req, res, next) => {
       customSession,
       auth,
       authOptions,
-        msgBuilder,
+      msgBuilder,
     );
     return res.json({
       pairingCode: result.pairingCode,
@@ -342,7 +359,9 @@ app.get("/qr", async (req, res, next) => {
       adapter: String(req.query?.adapter || "").trim(),
       databaseUrl: String(req.query?.databaseUrl || "").trim(),
     };
-    const qrMsgBuilder = ["v1", "v2"].includes(String(req.query?.msgBuilder || "").toLowerCase())
+    const qrMsgBuilder = ["v1", "v2"].includes(
+      String(req.query?.msgBuilder || "").toLowerCase(),
+    )
       ? String(req.query?.msgBuilder).toLowerCase()
       : null;
     const auth = customSession

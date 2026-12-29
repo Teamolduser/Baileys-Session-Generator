@@ -10,11 +10,11 @@ SQLite is perfect for a single VPS / Docker container with a **persistent volume
 
 ## Which one should I use?
 
-| Adapter                         | Root import                    | Returns                                              | Notes |
-| ------------------------------- | ------------------------------ | ---------------------------------------------------- | ----- |
-| `useSqliteAuthState` (Addons)   | yes, default name              | `{ state, saveCreds }`                               | Simple; `dbPath` or existing `database`; no `clearAuth`/`close` |
-| `useSqliteAuthState2` (Extras)  | yes, `...2`                    | `{ state, saveCreds, clearAuth, close }`             | Elaina-compatible port; supports `session` namespace |
-| `useSqliteAuthStateBaileys`     | yes, full suffix               | `{ state, saveCreds, close }`                        | WhiskeySockets/Baileys port; every `set()` is atomic (`BEGIN IMMEDIATE … COMMIT`) |
+| Adapter                        | Root import       | Returns                                  | Notes                                                                             |
+| ------------------------------ | ----------------- | ---------------------------------------- | --------------------------------------------------------------------------------- |
+| `useSqliteAuthState` (Addons)  | yes, default name | `{ state, saveCreds }`                   | Simple; `dbPath` or existing `database`; no `clearAuth`/`close`                   |
+| `useSqliteAuthState2` (Extras) | yes, `...2`       | `{ state, saveCreds, clearAuth, close }` | Elaina-compatible port; supports `session` namespace                              |
+| `useSqliteAuthStateBaileys`    | yes, full suffix  | `{ state, saveCreds, close }`            | WhiskeySockets/Baileys port; every `set()` is atomic (`BEGIN IMMEDIATE … COMMIT`) |
 
 All three create the same two tables: `creds` and `signal_keys` (WAL mode enabled).
 
@@ -42,10 +42,10 @@ sock.ev.on("creds.update", saveCreds);
 
 Options:
 
-| Option     | Meaning                                                   |
-| ---------- | --------------------------------------------------------- |
+| Option     | Meaning                                                     |
+| ---------- | ----------------------------------------------------------- |
 | `dbPath`   | File path (created if missing). Positional `(dbPath)` works |
-| `database` | Existing `better-sqlite3` `Database` instance             |
+| `database` | Existing `better-sqlite3` `Database` instance               |
 
 ### B) `useSqliteAuthState2` — with `clearAuth` + `close` + `session`
 

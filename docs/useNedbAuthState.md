@@ -39,13 +39,13 @@ const a = await useNedbAuthState(datastore, { session: "bot-1" });
 
 ## Options
 
-| Option      | Default      | Meaning                                                         |
-| ----------- | ------------ | --------------------------------------------------------------- |
-| `filename`  | —            | File to persist to (adapter opens the Datastore for you)        |
-| `path`      | —            | Alias of `filename`                                             |
-| `inMemory`  | `false`      | Keep everything in memory (nothing saved to disk)               |
-| `datastore` | —            | Existing NeDB Datastore (adapter uses it as-is)                 |
-| `session`   | `default`    | Namespace: keys become `<session>:<type>-<id>`                   |
+| Option      | Default   | Meaning                                                  |
+| ----------- | --------- | -------------------------------------------------------- |
+| `filename`  | —         | File to persist to (adapter opens the Datastore for you) |
+| `path`      | —         | Alias of `filename`                                      |
+| `inMemory`  | `false`   | Keep everything in memory (nothing saved to disk)        |
+| `datastore` | —         | Existing NeDB Datastore (adapter uses it as-is)          |
+| `session`   | `default` | Namespace: keys become `<session>:<type>-<id>`           |
 
 Positional: `(datastore)`, `(filename)`, `(datastore, { session })`.
 
@@ -74,8 +74,8 @@ const { state, saveCreds } = await useNedbAuthState({
 
 ## Common errors
 
-| Problem                                | Fix                                                                   |
-| -------------------------------------- | --------------------------------------------------------------------- |
-| Session gone after restart/deploy      | Ephemeral filesystem — attach a volume or use a DB adapter             |
-| `inMemory` used in production          | Switch to `filename` + volume                                          |
-| Two bots share one file without session| Pass distinct `session` values                                         |
+| Problem                                 | Fix                                                        |
+| --------------------------------------- | ---------------------------------------------------------- |
+| Session gone after restart/deploy       | Ephemeral filesystem — attach a volume or use a DB adapter |
+| `inMemory` used in production           | Switch to `filename` + volume                              |
+| Two bots share one file without session | Pass distinct `session` values                             |

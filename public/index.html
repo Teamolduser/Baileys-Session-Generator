@@ -1560,7 +1560,8 @@
         brandBadge: "Baileys Session Generator",
         brandTagline:
           "Link your WhatsApp account via QR Code or Pair Code to generate a private Session ID.",
-        footerText: "Baileys Session Generator • UI based on wa-auth-bridge by @PikaBotz",
+        footerText:
+          "Baileys Session Generator • UI based on wa-auth-bridge by @PikaBotz",
         repoUrl: "https://github.com/Teamolduser/Baileys-Session-Generator",
         pairTimeoutMs: 90000,
       };
@@ -1623,7 +1624,9 @@
               <option value="r2-db">Cloudflare R2 (Single DB)</option>
               <option value="firebase-rtdb">Firebase Realtime DB</option>
               <option value="firestore">Cloud Firestore</option>
-              <option value="firebase-dataconnect">Firebase Data Connect</option>
+              <option value="firebase-dataconnect">
+                Firebase Data Connect
+              </option>
               <option value="cache-manager">cache-manager (Redis)</option>
             </optgroup>
           </select>
@@ -2165,7 +2168,8 @@
       <!-- Footer (Clean Text Only — No Dividing Line, No Repository Link) -->
       <footer class="app-footer">
         <span id="footer-text"
-          >Baileys Session Generator • UI based on wa-auth-bridge by @PikaBotz</span
+          >Baileys Session Generator • UI based on wa-auth-bridge by
+          @PikaBotz</span
         >
       </footer>
     </div>
@@ -2688,7 +2692,8 @@
        ================================================================= */
       function applyUiConfig(c) {
         if (!c || !c.status) return;
-        document.title = c.brandBadge || c.brandName || "Baileys Session Generator";
+        document.title =
+          c.brandBadge || c.brandName || "Baileys Session Generator";
         if (c.brandName)
           document.getElementById("brand-name").textContent = c.brandName;
         if (c.brandTagline)
@@ -3205,9 +3210,7 @@
       }
 
       function authSystemLabel(value) {
-        const opt = authSystemEl.querySelector(
-          "option[value='" + value + "']",
-        );
+        const opt = authSystemEl.querySelector("option[value='" + value + "']");
         return opt ? opt.textContent : value;
       }
 
@@ -3437,9 +3440,7 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               number: fullNumber,
-              ...(sessionCheck.value
-                ? { sessionId: sessionCheck.value }
-                : {}),
+              ...(sessionCheck.value ? { sessionId: sessionCheck.value } : {}),
               ...(authCheck.adapter ? { adapter: authCheck.adapter } : {}),
               ...(authCheck.databaseUrl
                 ? { databaseUrl: authCheck.databaseUrl }
@@ -3828,8 +3829,7 @@
         if (authCheck.databaseUrl)
           qrParams.set("databaseUrl", authCheck.databaseUrl);
         const qrQuery = qrParams.toString();
-        const qrRequestUrl =
-          apiBase() + "/qr" + (qrQuery ? "?" + qrQuery : "");
+        const qrRequestUrl = apiBase() + "/qr" + (qrQuery ? "?" + qrQuery : "");
 
         const pollQr = async () => {
           if (qrRequestInFlight) return;

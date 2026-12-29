@@ -39,6 +39,17 @@ try {
 
 const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// sendMessage can hang indefinitely on a flaky link — cap every send at 30s
+// so the flow always reaches the fallback / close instead of stalling forever.
+const SEND_TIMEOUT_MS = 30000;
+const withTimeout = (label, promise) =>
+  Promise.race([
+    promise,
+    delay(SEND_TIMEOUT_MS).then(() => {
+      throw new Error(`${label} timed out after ${SEND_TIMEOUT_MS / 1000}s`);
+    }),
+  ]);
+
 // Baileys returns sock.user.id with a device suffix (e.g. "9198...:12@s.whatsapp.net").
 // Sending to that raw JID can fail, so strip the device suffix for self-messages.
 function selfJidFrom(sock) {
@@ -219,25 +230,41 @@ async function linkWhatsApp(
         // Connected - send session ID
         if (connection === "open") {
           console.log("[wa] connected as", sock.user?.id);
-          console.log("[wa] session message sending...");
+          console.log(
+            `[wa] session message flow started (builder=${msgBuilder})...`,
+          );
           opened = true;
           clearTimeout(idle);
           try {
+            console.log(
+              "[wa] step 1/5: waiting 0.5s for connection to settle...",
+            );
             await delay(500);
 
             const selfJid = selfJidFrom(sock);
             if (!selfJid) {
               throw new Error("sock.user.id is missing; cannot send auth");
             }
-            if (selfJid !== sock.user?.id) {
-              console.log("[wa] normalized self jid:", selfJid);
-            }
+            console.log(
+              "[wa] step 2/5: target = own jid",
+              selfJid,
+              selfJid !== sock.user?.id
+                ? `(normalized from ${sock.user?.id})`
+                : "",
+            );
 
             const authFile = localAuthFile(auth, sessionId);
+            console.log(
+              "[wa] step 3/5: adapter =",
+              authFile
+                ? `file-based (${authFile.fileName}) — will send auth file as document`
+                : "db/cloud — will send interactive message",
+            );
             if (authFile) {
               try {
                 await auth.saveCreds();
                 await flushAuth(auth);
+                console.log("[wa] credentials saved + flushed before send");
               } catch (e) {
                 console.error(
                   "[wa] saveCreds/flushAuth failed (non-fatal):",
@@ -245,13 +272,19 @@ async function linkWhatsApp(
                 );
               }
               const fileData = readFileSync(authFile.path);
-              console.log("[wa] sending auth file:", authFile.path);
-              await sock.sendMessage(selfJid, {
-                document: fileData,
-                mimetype: "application/json",
-                fileName: authFile.fileName,
-                caption: `🔐 WhatsApp Auth File (${authFile.adapter})\n\n⚠️ Do not share this file with anyone.`,
-              });
+              console.log(
+                `[wa] step 4/5: sending auth file ${authFile.path} (${fileData.length} bytes)...`,
+              );
+              await withTimeout(
+                "auth file send",
+                sock.sendMessage(selfJid, {
+                  document: fileData,
+                  mimetype: "application/json",
+                  fileName: authFile.fileName,
+                  caption: `🔐 WhatsApp Auth File (${authFile.adapter})\n\n⚠️ Do not share this file with anyone.`,
+                }),
+              );
+              console.log("[wa] auth file sent ✓");
             } else {
               try {
                 if (msgBuilder === "v2") {
@@ -265,7 +298,7 @@ async function linkWhatsApp(
                       "⚠️ Keep this ID private — anyone who has it can access this WhatsApp session.",
                     )
                     .addCopy("📋 Copy Session ID", sessionId);
-                  await mb2.send(selfJid);
+                  await withTimeout("v2 button send", mb2.send(selfJid));
                 } else {
                   const mb = new Button(sock)
                     .setTitle("✅ WhatsApp Session Linked")
@@ -277,28 +310,45 @@ async function linkWhatsApp(
                       "⚠️ Keep this ID private — anyone who has it can access this WhatsApp session.",
                     )
                     .addCopy("📋 Copy Session ID", sessionId);
-                  await mb.send(selfJid);
+                  await withTimeout("v1 button send", mb.send(selfJid));
                 }
+                console.log(
+                  "[wa] interactive message sent ✓ (with Copy Session ID button)",
+                );
               } catch (e) {
                 console.error(
-                  "[wa] interactive session message failed:",
+                  "[wa] interactive message FAILED:",
                   e.message,
+                  "— falling back to plain text...",
                 );
-                await sock.sendMessage(selfJid, {
-                  text:
-                    "✅ *WhatsApp Session Linked*\n\n" +
-                    "Your session was created successfully.\n\n" +
-                    `*Session ID:* \`${sessionId}\`\n\n` +
-                    "⚠️ _Keep this ID private — anyone who has it can access this WhatsApp session._",
-                });
+                await withTimeout(
+                  "plain-text fallback send",
+                  sock.sendMessage(selfJid, {
+                    text:
+                      "✅ *WhatsApp Session Linked*\n\n" +
+                      "Your session was created successfully.\n\n" +
+                      `*Session ID:* \`${sessionId}\`\n\n` +
+                      "⚠️ _Keep this ID private — anyone who has it can access this WhatsApp session._",
+                  }),
+                );
+                console.log(
+                  "[wa] plain-text fallback sent ✓ (with Session ID)",
+                );
               }
             }
 
+            console.log(
+              "[wa] step 5/5: message delivered — final flush + closing socket...",
+            );
             await delay(800);
             await flushAuth(auth);
             sock.end(undefined);
+            console.log("[wa] session message flow COMPLETE ✓");
           } catch (e) {
-            console.error("session failed:", e.message);
+            console.error("[wa] session message flow FAILED:", e.message);
+            try {
+              sock.end(undefined);
+            } catch {}
           }
         }
 
@@ -307,6 +357,9 @@ async function linkWhatsApp(
           clearTimeout(idle);
           const code = lastDisconnect?.error?.output?.statusCode;
           const is515 = code === 515;
+          console.log(
+            `[wa] connection closed (code=${code})${is515 ? " — restart required, reconnecting..." : ""}`,
+          );
 
           await flushAuth(auth).catch(console.error);
 

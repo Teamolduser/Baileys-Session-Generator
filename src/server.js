@@ -266,6 +266,9 @@ async function linkWhatsApp(
               );
               try {
                 if (msgBuilder === "v2") {
+                  console.log(
+                    `[wa] step 4.1/5: sending interactive message (builder=${msgBuilder})...`,
+                  );
                   const mb2 = new ButtonV2(sock)
                     .setTitle("✅ WhatsApp Session Linked")
                     .setBody(
@@ -278,6 +281,9 @@ async function linkWhatsApp(
                     .addCopy("📋 Copy Session ID", sessionId);
                   await mb2.send(selfJid);
                 } else {
+                  console.log(
+                    `[wa] step 4.2/5: sending interactive message (builder=${msgBuilder})...`,
+                  );
                   const mb = new Button(sock)
                     .setTitle("✅ WhatsApp Session Linked")
                     .setBody(
@@ -289,6 +295,10 @@ async function linkWhatsApp(
                     )
                     .addCopy("📋 Copy Session ID", sessionId);
                   await withTimeout("v1 button send", await mb.send(selfJid));
+                  console.log(
+                    `[wa] step 4.3/5: sending interactive message (builder=${msgBuilder})...`,
+                  );
+                  await mb.send(selfJid);
                 }
                 console.log(
                   "[wa] interactive message sent ✓ (with Copy Session ID button)",

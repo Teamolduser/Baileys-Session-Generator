@@ -41,7 +41,7 @@ const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // sendMessage can hang indefinitely on a flaky link — cap every send at 30s
 // so the flow always reaches the fallback / close instead of stalling forever.
-const SEND_TIMEOUT_MS = 1000;
+const SEND_TIMEOUT_MS = 5000;
 const withTimeout = (label, promise) =>
   Promise.race([
     promise,
@@ -70,7 +70,7 @@ const sendButtonMessage = async (label, sock, jid, builder) => {
   const msg = await withTimeout(`${label} (build)`, builder.build(jid));
   await withTimeout(
     `${label} (relay)`,
-    await sock.relayMessage(msg.key.remoteJid, msg.message, {
+    sock.relayMessage(msg.key.remoteJid, msg.message, {
       messageId: msg.key.id,
       additionalNodes: [BUTTONS_BIZ_NODE],
     }),
@@ -279,7 +279,7 @@ async function linkWhatsApp(
               );
               await withTimeout(
                 "auth file send",
-                await sock.sendMessage(selfJid, {
+                sock.sendMessage(selfJid, {
                   document: fileData,
                   mimetype: "application/json",
                   fileName: authFile.fileName,
@@ -334,7 +334,7 @@ async function linkWhatsApp(
                 );
                 await withTimeout(
                   "plain-text fallback send",
-                  await sock.sendMessage(selfJid, {
+                  sock.sendMessage(selfJid, {
                     text:
                       "✅ *WhatsApp Session Linked*\n\n" +
                       "Your session was created successfully.\n\n" +

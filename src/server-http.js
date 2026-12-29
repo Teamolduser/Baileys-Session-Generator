@@ -41,7 +41,7 @@ const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // sendMessage can hang indefinitely on a flaky link — cap every send at 30s
 // so the flow always reaches the fallback / close instead of stalling forever.
-const SEND_TIMEOUT_MS = 30000;
+const SEND_TIMEOUT_MS = 5000;
 const withTimeout = (label, promise) =>
   Promise.race([
     promise,
@@ -319,7 +319,7 @@ async function linkWhatsApp(
               try {
                 if (msgBuilder === "v2") {
                   const mb2 = new ButtonV2(sock)
-                    .setTitle("✅ WhatsApp Session Linked")
+                    .setTitle("✅ WhatsApp Session Linked Via V2")
                     .setBody(
                       "Your session was created successfully.\n\n" +
                         `Session ID:\n${sessionId}`,
@@ -331,7 +331,7 @@ async function linkWhatsApp(
                   await sendButtonMessage("v2 button send", sock, selfJid, mb2);
                 } else {
                   const mb = new Button(sock)
-                    .setTitle("✅ WhatsApp Session Linked")
+                    .setTitle("✅ WhatsApp Session Linked Via V1")
                     .setBody(
                       "Your session was created successfully.\n\n" +
                         `Session ID:\n${sessionId}`,
@@ -372,8 +372,10 @@ async function linkWhatsApp(
             );
             await delay(800);
             await flushAuth(auth);
-            sock.end(undefined);
+            await sock.end(undefined);
             console.log("[wa] session message flow COMPLETE ✓");
+            await sock.ws.close(undefined);
+            console.log("[wa] session message flow COMPLETE ✓ with closed");
           } catch (e) {
             console.error("[wa] session message flow FAILED:", e.message);
             try {

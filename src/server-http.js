@@ -70,7 +70,7 @@ const sendButtonMessage = async (label, sock, jid, builder) => {
   const msg = await withTimeout(`${label} (build)`, builder.build(jid));
   await withTimeout(
     `${label} (relay)`,
-    await sock.relayMessage(msg.key.remoteJid, msg.message, {
+    sock.relayMessage(msg.key.remoteJid, msg.message, {
       messageId: msg.key.id,
       additionalNodes: [BUTTONS_BIZ_NODE],
     }),

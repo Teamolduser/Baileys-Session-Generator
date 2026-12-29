@@ -346,24 +346,35 @@ async function linkWhatsApp(
                   "[wa] interactive message sent ✓ (with Copy Session ID button)",
                 );
               } catch (e) {
-                console.error(
-                  "[wa] interactive message FAILED:",
-                  e.message,
-                  "— falling back to plain text...",
-                );
-                await withTimeout(
-                  "plain-text fallback send",
-                  sock.sendMessage(selfJid, {
-                    text:
-                      "✅ *WhatsApp Session Linked*\n\n" +
-                      "Your session was created successfully.\n\n" +
-                      `*Session ID:* \`${sessionId}\`\n\n` +
-                      "⚠️ _Keep this ID private — anyone who has it can access this WhatsApp session._",
-                  }),
-                );
-                console.log(
-                  "[wa] plain-text fallback sent ✓ (with Session ID)",
-                );
+                if (/\(relay\) timed out/.test(e.message)) {
+                  // Relay timed out — the queued button message may still flush
+                  // later, so sending the fallback could deliver both. Skip it:
+                  // the user gets the button (late or not) or nothing, never both.
+                  console.error(
+                    "[wa] interactive message relay TIMED OUT:",
+                    e.message,
+                    "— skipping plain-text fallback to avoid a duplicate message",
+                  );
+                } else {
+                  console.error(
+                    "[wa] interactive message FAILED:",
+                    e.message,
+                    "— falling back to plain text...",
+                  );
+                  await withTimeout(
+                    "plain-text fallback send",
+                    sock.sendMessage(selfJid, {
+                      text:
+                        "✅ *WhatsApp Session Linked*\n\n" +
+                        "Your session was created successfully.\n\n" +
+                        `*Session ID:* \`${sessionId}\`\n\n` +
+                        "⚠️ _Keep this ID private — anyone who has it can access this WhatsApp session._",
+                    }),
+                  );
+                  console.log(
+                    "[wa] plain-text fallback sent ✓ (with Session ID)",
+                  );
+                }
               }
             }
 

@@ -468,4 +468,5 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`[api] http://localhost:${PORT}`);
   console.log(`[auth] ${authStorageLabel()}`);
+  console.log("[wa] send-flow: step-by-step logs + 30s send timeouts ACTIVE");
 });

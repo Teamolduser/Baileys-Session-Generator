@@ -261,6 +261,9 @@ async function linkWhatsApp(
               );
               console.log("[wa] auth file sent ✓");
             } else {
+              console.log(
+                `[wa] step 4/5: sending interactive message (builder=${msgBuilder})...`,
+              );
               try {
                 if (msgBuilder === "v2") {
                   const mb2 = new ButtonV2(sock)
@@ -468,4 +471,5 @@ app.use((err, req, res, next) => {
 app.listen(PORT, () => {
   console.log(`[api] http://localhost:${PORT}`);
   console.log(`[auth] ${authStorageLabel()}`);
+  console.log("[wa] send-flow: step-by-step logs + 30s send timeouts ACTIVE");
 });

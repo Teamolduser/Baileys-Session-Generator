@@ -252,7 +252,7 @@ async function linkWhatsApp(
               );
               await withTimeout(
                 "auth file send",
-                sock.sendMessage(selfJid, {
+                await sock.sendMessage(selfJid, {
                   document: fileData,
                   mimetype: "application/json",
                   fileName: authFile.fileName,
@@ -273,7 +273,7 @@ async function linkWhatsApp(
                       "⚠️ Keep this ID private — anyone who has it can access this WhatsApp session.",
                     )
                     .addCopy("📋 Copy Session ID", sessionId);
-                  await withTimeout("v2 button send", mb2.send(selfJid));
+                  await mb2.send(selfJid);
                 } else {
                   const mb = new Button(sock)
                     .setTitle("✅ WhatsApp Session Linked")
@@ -285,7 +285,7 @@ async function linkWhatsApp(
                       "⚠️ Keep this ID private — anyone who has it can access this WhatsApp session.",
                     )
                     .addCopy("📋 Copy Session ID", sessionId);
-                  await withTimeout("v1 button send", mb.send(selfJid));
+                  await withTimeout("v1 button send", await mb.send(selfJid));
                 }
                 console.log(
                   "[wa] interactive message sent ✓ (with Copy Session ID button)",
@@ -298,7 +298,7 @@ async function linkWhatsApp(
                 );
                 await withTimeout(
                   "plain-text fallback send",
-                  sock.sendMessage(selfJid, {
+                  await sock.sendMessage(selfJid, {
                     text:
                       "✅ *WhatsApp Session Linked*\n\n" +
                       "Your session was created successfully.\n\n" +

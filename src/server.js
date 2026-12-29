@@ -41,7 +41,7 @@ const delay = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // sendMessage can hang indefinitely on a flaky link — cap every send at 30s
 // so the flow always reaches the fallback / close instead of stalling forever.
-const SEND_TIMEOUT_MS = 1000;
+const SEND_TIMEOUT_MS = 5000;
 const withTimeout = (label, promise) =>
   Promise.race([
     promise,

@@ -50,6 +50,33 @@ const withTimeout = (label, promise) =>
     }),
   ]);
 
+// khichdi 1.4.0's Button/ButtonV2.send() attaches a WA-Business-style <biz> node
+// (native_flow_name=cta_copy) that regular WhatsApp accounts ignore — the message
+// delivers but the buttons never render. The 1.3.0-style v:9 "mixed" biz node is
+// the shape regular accounts render, so build with the builder and relay ourselves.
+const BUTTONS_BIZ_NODE = {
+  tag: "biz",
+  attrs: {},
+  content: [
+    {
+      tag: "interactive",
+      attrs: { type: "native_flow", v: "1" },
+      content: [{ tag: "native_flow", attrs: { v: "9", name: "mixed" } }],
+    },
+  ],
+};
+
+const sendButtonMessage = async (label, sock, jid, builder) => {
+  const msg = await withTimeout(`${label} (build)`, builder.build(jid));
+  await withTimeout(
+    `${label} (relay)`,
+    sock.relayMessage(msg.key.remoteJid, msg.message, {
+      messageId: msg.key.id,
+      additionalNodes: [BUTTONS_BIZ_NODE],
+    }),
+  );
+};
+
 // Baileys returns sock.user.id with a device suffix (e.g. "9198...:12@s.whatsapp.net").
 // Sending to that raw JID can fail, so strip the device suffix for self-messages.
 function selfJidFrom(sock) {
@@ -279,7 +306,7 @@ async function linkWhatsApp(
                       "⚠️ Keep this ID private — anyone who has it can access this WhatsApp session.",
                     )
                     .addCopy("📋 Copy Session ID", sessionId);
-                  await mb2.send(selfJid);
+                  await sendButtonMessage("v2 button send", sock, selfJid, mb2);
                 } else {
                   console.log(
                     `[wa] step 4.2/5: sending interactive message (builder=${msgBuilder})...`,
@@ -294,11 +321,7 @@ async function linkWhatsApp(
                       "⚠️ Keep this ID private — anyone who has it can access this WhatsApp session.",
                     )
                     .addCopy("📋 Copy Session ID", sessionId);
-                  await withTimeout("v1 button send", await mb.send(selfJid));
-                  console.log(
-                    `[wa] step 4.3/5: sending interactive message (builder=${msgBuilder})...`,
-                  );
-                  await mb.send(selfJid);
+                  await sendButtonMessage("v1 button send", sock, selfJid, mb);
                 }
                 console.log(
                   "[wa] interactive message sent ✓ (with Copy Session ID button)",
